@@ -1,0 +1,3184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shelby Explorer — Decentralized Blob Storage</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060810;
+  --surface: #0d1117;
+  --surface2: #131923;
+  --surface3: #1a2130;
+  --border: #1e2d42;
+  --border2: #243347;
+  --shelby: #f97316;
+  --shelby2: #fb923c;
+  --aptos: #00d4aa;
+  --aptos2: #00f5c4;
+  --blue: #3b82f6;
+  --purple: #8b5cf6;
+  --red: #ef4444;
+  --text: #e8edf5;
+  --text2: #94a3b8;
+  --text3: #4a5568;
+  --mono: 'DM Mono', monospace;
+  --sans: 'Cabinet Grotesk', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---- BACKGROUND ---- */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 800px 500px at 20% 10%, rgba(249,115,22,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 600px 400px at 80% 80%, rgba(0,212,170,0.04) 0%, transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231e2d42' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: 0.3;
+}
+
+/* ---- NAV ---- */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(6,8,16,0.9);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  height: 60px;
+  display: flex; align-items: center;
+  padding: 0 28px; gap: 0;
+}
+
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; margin-right: 32px;
+}
+
+.logo-mark {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--shelby), #c2410c);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; font-weight: 900;
+  color: white; letter-spacing: -1px;
+  box-shadow: 0 0 20px rgba(249,115,22,0.3);
+}
+
+.logo-text {
+  font-size: 17px; font-weight: 900;
+  letter-spacing: -0.5px; color: var(--text);
+}
+
+.logo-text em { font-style: normal; color: var(--shelby); }
+
+.nav-tabs {
+  display: flex; gap: 2px; list-style: none; margin-right: auto;
+}
+
+.nav-tabs a {
+  display: block; padding: 6px 14px;
+  color: var(--text2); text-decoration: none;
+  font-size: 13px; font-weight: 700;
+  border-radius: 7px; transition: all 0.15s;
+  letter-spacing: 0.2px;
+}
+
+.nav-tabs a:hover { color: var(--text); background: var(--surface2); }
+.nav-tabs a.active { color: var(--shelby); background: rgba(249,115,22,0.08); }
+
+.net-pill {
+  display: flex; align-items: center; gap: 8px;
+  margin-right: 12px;
+}
+
+.net-select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--mono); font-size: 12px;
+  padding: 5px 10px; border-radius: 7px;
+  cursor: pointer; outline: none;
+  appearance: none;
+  padding-right: 24px;
+}
+
+.net-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--aptos);
+  box-shadow: 0 0 8px var(--aptos);
+  animation: blink 2s ease infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.btn-connect {
+  background: var(--shelby);
+  color: white; border: none;
+  padding: 7px 16px; border-radius: 8px;
+  font-family: var(--sans); font-size: 13px; font-weight: 800;
+  cursor: pointer; transition: opacity .15s;
+  letter-spacing: 0.3px;
+}
+.btn-connect:hover { opacity: .85; }
+
+/* ---- HERO / SEARCH ---- */
+.hero {
+  position: relative; z-index: 1;
+  padding: 40px 28px 28px;
+  max-width: 1200px; margin: 0 auto;
+}
+
+.hero-label {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  letter-spacing: 2px; color: var(--shelby);
+  text-transform: uppercase; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.hero-label::before {
+  content: ''; display: block;
+  width: 20px; height: 1px; background: var(--shelby);
+}
+
+.hero h1 {
+  font-size: 28px; font-weight: 900;
+  letter-spacing: -1px; margin-bottom: 20px;
+  line-height: 1.1; color: var(--text);
+}
+
+.hero h1 span { color: var(--shelby); }
+
+.search-wrap {
+  display: flex; gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden;
+  max-width: 680px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.search-wrap:focus-within {
+  border-color: rgba(249,115,22,.4);
+  box-shadow: 0 0 0 3px rgba(249,115,22,.06), 0 0 30px rgba(249,115,22,.05);
+}
+
+.search-icon { padding: 0 14px; color: var(--text3); display: flex; align-items: center; }
+
+.search-wrap input {
+  flex: 1; background: transparent; border: none; outline: none;
+  padding: 13px 0; font-family: var(--mono); font-size: 13px;
+  color: var(--text);
+}
+
+.search-wrap input::placeholder { color: var(--text3); }
+
+.search-go {
+  background: var(--shelby); color: white; border: none;
+  padding: 0 22px; font-family: var(--sans); font-size: 13px; font-weight: 800;
+  cursor: pointer; transition: background .15s; letter-spacing: 0.3px;
+}
+.search-go:hover { background: var(--shelby2); }
+
+/* ---- MAIN ---- */
+main {
+  position: relative; z-index: 1;
+  max-width: 1200px; margin: 0 auto;
+  padding: 0 28px 80px;
+}
+
+/* ---- STAT CARDS ---- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px; margin-bottom: 24px;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 18px;
+  position: relative; overflow: hidden;
+  transition: border-color .2s, transform .2s;
+  cursor: default;
+  animation: fadeUp .5s ease both;
+}
+
+.stat:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+.stat::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+
+.stat.s-orange::after { background: linear-gradient(90deg, var(--shelby), transparent); }
+.stat.s-teal::after   { background: linear-gradient(90deg, var(--aptos), transparent); }
+.stat.s-blue::after   { background: linear-gradient(90deg, var(--blue), transparent); }
+.stat.s-purple::after { background: linear-gradient(90deg, var(--purple), transparent); }
+
+.stat-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--text2); margin-bottom: 8px;
+}
+
+.stat-val {
+  font-family: var(--mono); font-size: 20px; font-weight: 500;
+  color: var(--text); line-height: 1; margin-bottom: 4px;
+  transition: color .3s;
+}
+
+.stat-val.loading { color: var(--text3); }
+
+.stat-note {
+  font-family: var(--mono); font-size: 10px; color: var(--text3);
+}
+
+/* ---- LAYOUT ---- */
+.grid-main {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 16px; margin-bottom: 16px;
+}
+
+/* ---- CARD ---- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden;
+  animation: fadeUp .6s ease both;
+}
+
+.card-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.card-title {
+  font-size: 13px; font-weight: 800;
+  color: var(--text); display: flex; align-items: center; gap: 8px;
+}
+
+.pip {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+}
+.pip-orange { background: var(--shelby); box-shadow: 0 0 8px var(--shelby); }
+.pip-teal   { background: var(--aptos);  box-shadow: 0 0 8px var(--aptos); }
+.pip-blue   { background: var(--blue);   box-shadow: 0 0 8px var(--blue); }
+.pip-purple { background: var(--purple); box-shadow: 0 0 8px var(--purple); }
+
+.card-action {
+  font-size: 11px; font-weight: 700; color: var(--shelby);
+  cursor: pointer; opacity: .7; transition: opacity .2s;
+  text-decoration: none;
+}
+.card-action:hover { opacity: 1; }
+
+/* ---- TABLES ---- */
+.tbl { width: 100%; border-collapse: collapse; }
+
+.tbl th {
+  font-size: 10px; font-weight: 700; letter-spacing: 1.3px;
+  text-transform: uppercase; color: var(--text3);
+  padding: 10px 20px; text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.tbl td {
+  padding: 11px 20px; font-size: 12px;
+  border-bottom: 1px solid rgba(30,45,66,.5);
+  vertical-align: middle;
+}
+
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr:hover td { background: rgba(255,255,255,.015); }
+
+.mono { font-family: var(--mono); }
+
+.hash {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--blue); text-decoration: none;
+}
+.hash:hover { text-decoration: underline; }
+
+.hash-orange { color: var(--shelby); }
+.hash-teal   { color: var(--aptos);  }
+
+/* ---- BADGES ---- */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 5px;
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+}
+
+.badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; }
+
+.b-complete  { background: rgba(0,212,170,.1); color: var(--aptos); }
+.b-complete::before  { background: var(--aptos); }
+.b-registered { background: rgba(249,115,22,.1); color: var(--shelby); }
+.b-registered::before { background: var(--shelby); }
+.b-deleted  { background: rgba(239,68,68,.1); color: var(--red); }
+.b-deleted::before  { background: var(--red); }
+.b-clay     { background: rgba(139,92,246,.1); color: var(--purple); }
+.b-clay::before     { background: var(--purple); }
+.b-online   { background: rgba(0,212,170,.1); color: var(--aptos); }
+.b-online::before   { background: var(--aptos); }
+.b-gray     { background: rgba(148,163,184,.08); color: var(--text2); }
+.b-gray::before { background: var(--text2); }
+
+/* ---- NETWORK SIDEBAR ---- */
+.net-info { padding: 18px 20px; }
+
+.net-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 0; border-bottom: 1px solid rgba(30,45,66,.5);
+  font-size: 12px;
+}
+
+.net-row:last-child { border-bottom: none; }
+
+.net-key { color: var(--text2); font-weight: 600; }
+.net-val { font-family: var(--mono); font-size: 11px; color: var(--text); }
+.net-val.link { color: var(--blue); cursor: pointer; }
+.net-val.link:hover { text-decoration: underline; }
+.net-val.orange { color: var(--shelby); }
+.net-val.teal   { color: var(--aptos);  }
+
+.contract-addr {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--text3); margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+  word-break: break-all; line-height: 1.6;
+}
+
+.contract-addr span { color: var(--shelby); font-size: 9px; display: block; margin-bottom: 4px; letter-spacing: 1px; text-transform: uppercase; }
+
+/* ---- SP (Storage Providers) ---- */
+.sp-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 20px;
+  border-bottom: 1px solid rgba(30,45,66,.5);
+  transition: background .15s;
+}
+.sp-row:hover { background: rgba(255,255,255,.015); }
+.sp-row:last-child { border-bottom: none; }
+
+.sp-avatar {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--surface3), var(--border));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+.sp-name { font-size: 12px; font-weight: 700; color: var(--text); }
+.sp-shards { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+.sp-right { margin-left: auto; text-align: right; }
+.sp-stake { font-family: var(--mono); font-size: 11px; color: var(--text); }
+
+.sp-bar-wrap { display: flex; gap: 2px; margin-top: 4px; justify-content: flex-end; }
+.sp-seg { width: 5px; height: 10px; border-radius: 2px; background: var(--border2); }
+.sp-seg.on { background: var(--aptos); box-shadow: 0 0 4px var(--aptos); }
+
+/* ---- FULL-WIDTH CARD ---- */
+.card-full { margin-bottom: 16px; animation: fadeUp .7s ease both; }
+
+/* ---- TICKER ---- */
+.ticker-wrap {
+  position: relative; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; height: 40px; margin-bottom: 20px;
+  display: flex; align-items: center;
+}
+
+.ticker-label {
+  flex-shrink: 0; padding: 0 14px;
+  border-right: 1px solid var(--border);
+  font-family: var(--mono); font-size: 10px;
+  font-weight: 500; color: var(--shelby);
+  letter-spacing: 1px; text-transform: uppercase;
+  height: 100%; display: flex; align-items: center;
+  background: rgba(249,115,22,.05);
+}
+
+.ticker-track {
+  display: flex; align-items: center; gap: 0;
+  animation: ticker 40s linear infinite;
+  white-space: nowrap; padding-left: 20px;
+}
+
+.ticker-item {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--text2); padding-right: 40px;
+}
+
+.ticker-item span { color: var(--text); }
+.ticker-item .up { color: var(--aptos); }
+.ticker-item .dn { color: var(--red); }
+
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ---- ANNOUNCEMENT STRIP ---- */
+.announcements {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; margin-bottom: 16px;
+}
+
+.announce-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 18px;
+  display: flex; align-items: flex-start; gap: 12px;
+  animation: fadeUp .8s ease both;
+  cursor: default; transition: border-color .2s;
+}
+
+.announce-card:hover { border-color: var(--border2); }
+
+.announce-hex {
+  width: 36px; height: 36px; flex-shrink: 0;
+  background: linear-gradient(135deg, rgba(249,115,22,.15), rgba(249,115,22,.05));
+  border: 1px solid rgba(249,115,22,.2);
+  border-radius: 9px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+
+.announce-title {
+  font-size: 12px; font-weight: 800; color: var(--text);
+  margin-bottom: 4px; letter-spacing: -0.2px;
+}
+
+.announce-body {
+  font-size: 11px; color: var(--text2); line-height: 1.5;
+}
+
+/* ---- LOADING SKELETON ---- */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface2) 25%, var(--surface3) 50%, var(--surface2) 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px; display: inline-block;
+}
+
+/* ---- FILE TYPE ICON ---- */
+.ftype {
+  display: inline-flex; align-items: center;
+  font-size: 10px; font-family: var(--mono);
+  padding: 1px 5px; border-radius: 3px;
+  background: var(--surface3); color: var(--text2);
+  margin-left: 4px;
+}
+
+/* ---- STATUS INDICATOR ---- */
+.live-dot {
+  display: inline-block; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--aptos);
+  box-shadow: 0 0 8px var(--aptos);
+  margin-right: 6px; animation: blink 1.5s ease infinite;
+}
+
+/* ---- ERROR STATE ---- */
+.err-state {
+  padding: 28px 20px; text-align: center;
+  color: var(--text3); font-family: var(--mono); font-size: 12px;
+}
+
+.err-icon { font-size: 24px; margin-bottom: 8px; }
+
+/* ---- REFRESH BTN ---- */
+.refresh-btn {
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text2); font-family: var(--mono); font-size: 11px;
+  padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  transition: all .15s;
+}
+.refresh-btn:hover { border-color: var(--shelby); color: var(--shelby); }
+
+/* ---- ANIM ---- */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin .8s linear infinite; display: inline-block; }
+
+/* ---- EVENT FILTER TABS ---- */
+.evt-filter {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text3);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all .15s;
+  letter-spacing: 0.3px;
+  margin-bottom: 8px;
+}
+.evt-filter:hover { color: var(--text); background: var(--surface2); }
+.evt-filter.active {
+  color: var(--shelby);
+  background: rgba(249,115,22,0.08);
+  border-color: rgba(249,115,22,0.2);
+}
+
+/* ---- EVENT ROW ANIMATIONS ---- */
+@keyframes evtSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes evtFlashRegistered {
+  0%   { background: rgba(249,115,22,0.14); }
+  60%  { background: rgba(249,115,22,0.05); }
+  100% { background: transparent; }
+}
+@keyframes evtFlashComplete {
+  0%   { background: rgba(0,212,170,0.14); }
+  60%  { background: rgba(0,212,170,0.05); }
+  100% { background: transparent; }
+}
+@keyframes evtFlashDeleted {
+  0%   { background: rgba(239,68,68,0.14); }
+  60%  { background: rgba(239,68,68,0.05); }
+  100% { background: transparent; }
+}
+
+.evt-row-enter {
+  animation: evtSlideIn 0.45s cubic-bezier(0.16,1,0.3,1) both;
+}
+.evt-row-flash-registered td { animation: evtFlashRegistered 2s ease forwards; }
+.evt-row-flash-complete   td { animation: evtFlashComplete   2s ease forwards; }
+.evt-row-flash-deleted    td { animation: evtFlashDeleted    2s ease forwards; }
+
+/* time cell ticks */
+.time-cell {
+  color: var(--text2);
+  font-family: var(--mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* source pill */
+.source-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 7px; border-radius: 20px;
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.source-pill.live  { background: rgba(0,212,170,0.1); color: var(--aptos); border: 1px solid rgba(0,212,170,0.2); }
+.source-pill.cache { background: rgba(148,163,184,0.08); color: var(--text3); border: 1px solid var(--border); }
+
+/* ---- LIVE BLOB ROW ANIMATIONS ---- */
+@keyframes blobSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+    background: rgba(139,92,246,0.18);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    background: transparent;
+  }
+}
+
+@keyframes blobFlash {
+  0%   { background: rgba(139,92,246,0.22); }
+  40%  { background: rgba(139,92,246,0.10); }
+  100% { background: transparent; }
+}
+
+.blob-row-new td {
+  animation: blobFlash 1.8s ease forwards;
+}
+
+.blob-row-enter {
+  animation: blobSlideIn 0.5s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+/* staggered delay helpers */
+.blob-row-enter:nth-child(1)  { animation-delay: 0ms; }
+.blob-row-enter:nth-child(2)  { animation-delay: 40ms; }
+.blob-row-enter:nth-child(3)  { animation-delay: 80ms; }
+.blob-row-enter:nth-child(4)  { animation-delay: 120ms; }
+.blob-row-enter:nth-child(5)  { animation-delay: 160ms; }
+.blob-row-enter:nth-child(6)  { animation-delay: 200ms; }
+.blob-row-enter:nth-child(7)  { animation-delay: 240ms; }
+.blob-row-enter:nth-child(8)  { animation-delay: 280ms; }
+.blob-row-enter:nth-child(9)  { animation-delay: 320ms; }
+.blob-row-enter:nth-child(10) { animation-delay: 360ms; }
+
+/* NEW blob pill that appears on fresh rows */
+.new-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 20px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  background: rgba(139,92,246,0.18);
+  color: var(--purple);
+  border: 1px solid rgba(139,92,246,0.3);
+  margin-left: 6px;
+  vertical-align: middle;
+  animation: newPillFade 4s ease forwards;
+}
+
+@keyframes newPillFade {
+  0%,60%  { opacity: 1; }
+  100%    { opacity: 0; }
+}
+
+/* Live badge on card header */
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 20px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  background: rgba(0,212,170,0.08);
+  color: var(--aptos);
+  border: 1px solid rgba(0,212,170,0.2);
+}
+
+.live-badge::before {
+  content: '';
+  display: inline-block;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--aptos);
+  box-shadow: 0 0 6px var(--aptos);
+  animation: blink 1.4s ease infinite;
+}
+
+/* New blobs counter badge */
+.new-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--purple);
+  color: white;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.3s, transform 0.3s;
+  box-shadow: 0 0 10px rgba(139,92,246,0.5);
+}
+
+.new-count-badge.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Scan line effect on the card when updating */
+@keyframes scanLine {
+  from { top: 0; opacity: 0.4; }
+  to   { top: 100%; opacity: 0; }
+}
+
+.card-scanning::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--purple), transparent);
+  animation: scanLine 0.6s ease forwards;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Polling indicator */
+.poll-ring {
+  width: 14px; height: 14px;
+  position: relative; display: inline-flex;
+  align-items: center; justify-content: center;
+}
+
+.poll-ring svg {
+  position: absolute;
+  transform: rotate(-90deg);
+}
+
+.poll-ring-track {
+  stroke: rgba(139,92,246,0.2);
+  fill: none;
+  stroke-width: 2;
+}
+
+.poll-ring-progress {
+  stroke: var(--purple);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+
+/* ---- FOOTER ---- */
+footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--border);
+  max-width: 1200px; margin: 0 auto;
+  padding: 22px 28px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.footer-brand {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px; color: var(--text2); font-weight: 600;
+}
+
+.footer-brand strong { color: var(--shelby); }
+
+.footer-links { display: flex; gap: 20px; }
+.footer-links a {
+  font-size: 12px; color: var(--text3); text-decoration: none;
+  font-weight: 600; transition: color .15s;
+}
+.footer-links a:hover { color: var(--text); }
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 1000px) {
+  .stats { grid-template-columns: repeat(3, 1fr); }
+  .grid-main { grid-template-columns: 1fr; }
+  .announcements { grid-template-columns: 1fr; }
+  .nav-tabs { display: none; }
+}
+
+@media (max-width: 600px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+/* ---- SPA PAGES ---- */
+.page { display: none; }
+.page.active { display: block; }
+
+/* page transition */
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page.active { animation: pageIn 0.25s ease both; }
+
+/* ---- EVENTS PAGE ---- */
+.events-page-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.page-title {
+  font-size: 22px; font-weight: 900;
+  letter-spacing: -0.5px; color: var(--text);
+}
+.page-title span { color: var(--shelby); }
+.page-subtitle {
+  font-family: var(--mono); font-size: 11px; color: var(--text3);
+  margin-top: 3px;
+}
+
+/* events full-table filter bar */
+.filter-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.filter-bar-label {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--text3); letter-spacing: 1px;
+  text-transform: uppercase; margin-right: 4px;
+}
+.filter-sep {
+  width: 1px; height: 20px;
+  background: var(--border); margin: 0 4px;
+}
+.filter-count {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--text3); margin-left: auto;
+}
+
+/* ---- BLOBS PAGE ---- */
+.blobs-toolbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.blobs-search {
+  flex: 1; min-width: 200px;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text); font-family: var(--mono); font-size: 12px;
+  padding: 6px 12px; border-radius: 7px; outline: none;
+  transition: border-color .2s;
+}
+.blobs-search:focus { border-color: rgba(249,115,22,.4); }
+.sort-btn {
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text2); font-family: var(--mono); font-size: 11px;
+  padding: 5px 12px; border-radius: 7px; cursor: pointer;
+  transition: all .15s; white-space: nowrap;
+}
+.sort-btn:hover, .sort-btn.active { border-color: var(--shelby); color: var(--shelby); }
+
+/* blob detail row expandable */
+.blob-detail {
+  display: none;
+  background: var(--surface2);
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  font-family: var(--mono); font-size: 11px;
+}
+.blob-detail.open { display: table-row; }
+.blob-detail-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 12px;
+}
+.blob-detail-item {}
+.blob-detail-label {
+  font-size: 9px; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 4px;
+}
+.blob-detail-val { color: var(--text); word-break: break-all; line-height: 1.5; }
+
+/* download URL box */
+.url-box {
+  background: var(--surface3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 14px;
+  font-family: var(--mono); font-size: 11px; color: var(--aptos);
+  word-break: break-all; line-height: 1.6;
+  display: flex; align-items: flex-start; gap: 10px;
+  margin-top: 10px;
+}
+.copy-btn {
+  flex-shrink: 0; background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text2); font-size: 10px; font-family: var(--mono);
+  padding: 3px 8px; border-radius: 5px; cursor: pointer;
+  transition: all .15s; white-space: nowrap;
+}
+.copy-btn:hover { border-color: var(--aptos); color: var(--aptos); }
+.copy-btn.copied { border-color: var(--aptos); color: var(--aptos); }
+
+/* expand caret */
+.expand-caret {
+  cursor: pointer; color: var(--text3); font-size: 10px;
+  transition: transform .2s; display: inline-block;
+  padding: 2px 6px;
+}
+.expand-caret.open { transform: rotate(90deg); color: var(--shelby); }
+
+/* ---- STORAGE PROVIDERS PAGE ---- */
+.sp-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px,1fr));
+  gap: 14px; padding: 20px;
+}
+.sp-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px;
+  transition: border-color .2s, transform .2s;
+  animation: fadeUp .4s ease both;
+}
+.sp-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.sp-card-head {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+}
+.sp-card-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--surface3), var(--border));
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.sp-card-name { font-size: 14px; font-weight: 800; color: var(--text); }
+.sp-card-addr { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+.sp-card-status {
+  margin-left: auto;
+}
+.sp-stats-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin-bottom: 14px;
+}
+.sp-stat-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px;
+}
+.sp-stat-label {
+  font-family: var(--mono); font-size: 9px;
+  letter-spacing: 1px; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 4px;
+}
+.sp-stat-val {
+  font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--text);
+}
+.sp-health-bar {
+  height: 4px; border-radius: 2px;
+  background: var(--border2); margin-top: 10px; overflow: hidden;
+}
+.sp-health-fill {
+  height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, var(--aptos), var(--aptos2));
+  transition: width .6s ease;
+}
+.sp-placement {
+  font-family: var(--mono); font-size: 10px; color: var(--text3);
+  margin-top: 8px;
+}
+
+/* ---- ACCOUNTS PAGE ---- */
+.accounts-search-wrap {
+  max-width: 600px; margin: 0 auto 28px;
+  display: flex; gap: 0;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+}
+.accounts-search-wrap:focus-within {
+  border-color: rgba(249,115,22,.4);
+  box-shadow: 0 0 0 3px rgba(249,115,22,.06);
+}
+.accounts-search-wrap input {
+  flex: 1; background: transparent; border: none; outline: none;
+  padding: 12px 16px; font-family: var(--mono); font-size: 13px; color: var(--text);
+}
+.accounts-search-wrap input::placeholder { color: var(--text3); }
+.accounts-search-wrap button {
+  background: var(--shelby); color: white; border: none;
+  padding: 0 22px; font-family: var(--sans);
+  font-size: 13px; font-weight: 800; cursor: pointer;
+  transition: background .15s;
+}
+.accounts-search-wrap button:hover { background: var(--shelby2); }
+
+.account-result { max-width: 900px; margin: 0 auto; }
+.acct-profile {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 24px; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 20px;
+}
+.acct-avatar {
+  width: 56px; height: 56px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--shelby), var(--purple));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 900; color: white; flex-shrink: 0;
+}
+.acct-addr {
+  font-family: var(--mono); font-size: 13px; color: var(--text);
+  word-break: break-all; margin-bottom: 6px;
+}
+.acct-meta {
+  display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px;
+}
+.acct-meta-item {
+  font-family: var(--mono); font-size: 11px; color: var(--text3);
+}
+.acct-meta-item span { color: var(--text2); }
+.acct-actions { margin-left: auto; display: flex; gap: 8px; flex-direction: column; align-items: flex-end; }
+
+.acct-stats-row {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 12px; margin-bottom: 16px;
+}
+
+/* empty account prompt */
+.acct-empty {
+  text-align: center; padding: 60px 20px;
+  color: var(--text3); font-family: var(--mono);
+}
+.acct-empty-icon { font-size: 40px; margin-bottom: 12px; }
+.acct-empty-title { font-size: 14px; color: var(--text2); margin-bottom: 6px; }
+.acct-empty-sub { font-size: 11px; }
+
+/* blobs download CTA per row */
+.dl-btn {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--aptos); font-family: var(--mono); font-size: 10px;
+  padding: 3px 9px; border-radius: 5px; cursor: pointer;
+  transition: all .15s; white-space: nowrap;
+}
+.dl-btn:hover { background: rgba(0,212,170,0.08); border-color: var(--aptos); }
+
+/* ---- RESPONSIVE FIXES ---- */
+@media (max-width: 700px) {
+  .sp-grid { grid-template-columns: 1fr; padding: 12px; }
+  .acct-stats-row { grid-template-columns: repeat(2,1fr); }
+  .blob-detail-grid { grid-template-columns: 1fr 1fr; }
+  .acct-profile { flex-direction: column; }
+  .acct-actions { align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-mark">S</div>
+    <span class="logo-text">Shelby<em>Explorer</em></span>
+  </a>
+  <ul class="nav-tabs">
+    <li><a href="#" class="active" data-page="home"             onclick="navigate('home',this)">Home</a></li>
+    <li><a href="#" data-page="events"                          onclick="navigate('events',this)">Events</a></li>
+    <li><a href="#" data-page="blobs"                           onclick="navigate('blobs',this)">Blobs</a></li>
+    <li><a href="#" data-page="storage-providers"               onclick="navigate('storage-providers',this)">Storage Providers</a></li>
+    <li><a href="#" data-page="accounts"                        onclick="navigate('accounts',this)">Accounts</a></li>
+  </ul>
+  <div class="net-pill">
+    <div class="net-dot" id="netDot"></div>
+    <select class="net-select" id="networkSelect" onchange="switchNetwork(this.value)">
+      <option value="testnet">testnet</option>
+      <option value="shelbynet">shelbynet</option>
+    </select>
+  </div>
+  <button class="btn-connect" id="connectBtn" onclick="toggleConnect()">Connect Wallet</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">Decentralized Blob Storage on Aptos</div>
+  <h1>Shelby <span>Network</span> Explorer</h1>
+  <div class="search-wrap">
+    <div class="search-icon">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+    </div>
+    <input id="searchInput" type="text" placeholder="Search by Blob name, Owner address, or Tx hash..." onkeydown="if(event.key==='Enter')doSearch()"/>
+    <button class="search-go" onclick="doSearch()">SEARCH</button>
+  </div>
+</div>
+
+<!-- PAGE: HOME -->
+<div id="page-home" class="page active">
+<main>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker-label">LIVE</div>
+    <div class="ticker-track" id="ticker">
+      <span class="ticker-item">Network <span>testnet</span></span>
+      <span class="ticker-item">Total Blobs <span id="t-blobs">—</span></span>
+      <span class="ticker-item">Storage Used <span id="t-storage">—</span></span>
+      <span class="ticker-item">Blob Events <span id="t-events">—</span></span>
+      <span class="ticker-item">Storage Providers <span id="t-sps">34</span></span>
+      <span class="ticker-item">Placement Groups <span>10</span></span>
+      <span class="ticker-item">Slices <span>50</span></span>
+      <span class="ticker-item">Encoding <span>clay</span></span>
+      <span class="ticker-item">RPC <span class="up">●</span> <span>Online</span></span>
+      <span class="ticker-item">Indexer <span class="up">●</span> <span>Online</span></span>
+      <!-- duplicate for seamless loop -->
+      <span class="ticker-item">Network <span>testnet</span></span>
+      <span class="ticker-item">Total Blobs <span id="t-blobs2">—</span></span>
+      <span class="ticker-item">Storage Used <span id="t-storage2">—</span></span>
+      <span class="ticker-item">Blob Events <span id="t-events2">—</span></span>
+      <span class="ticker-item">Storage Providers <span>34</span></span>
+      <span class="ticker-item">Placement Groups <span>10</span></span>
+      <span class="ticker-item">Slices <span>50</span></span>
+      <span class="ticker-item">Encoding <span>clay</span></span>
+      <span class="ticker-item">RPC <span class="up">●</span> <span>Online</span></span>
+      <span class="ticker-item">Indexer <span class="up">●</span> <span>Online</span></span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats" id="statsGrid">
+    <div class="stat s-orange" style="animation-delay:.05s">
+      <div class="stat-label">Total Blobs</div>
+      <div class="stat-val loading" id="s-blobs">—</div>
+      <div class="stat-note" id="s-blobs-note">loading...</div>
+    </div>
+    <div class="stat s-teal" style="animation-delay:.1s">
+      <div class="stat-label">Storage Used</div>
+      <div class="stat-val loading" id="s-storage">—</div>
+      <div class="stat-note" id="s-storage-note">loading...</div>
+    </div>
+    <div class="stat s-blue" style="animation-delay:.15s">
+      <div class="stat-label">Blob Events</div>
+      <div class="stat-val loading" id="s-events">—</div>
+      <div class="stat-note">total on-chain events</div>
+    </div>
+    <div class="stat s-purple" style="animation-delay:.2s">
+      <div class="stat-label">Slices</div>
+      <div class="stat-val loading" id="s-slices">—</div>
+      <div class="stat-note">data shards</div>
+    </div>
+    <div class="stat s-orange" style="animation-delay:.25s">
+      <div class="stat-label">Placement Groups</div>
+      <div class="stat-val loading" id="s-placements">—</div>
+      <div class="stat-note">shard groups</div>
+    </div>
+    <div class="stat s-teal" style="animation-delay:.3s">
+      <div class="stat-label">Storage Providers</div>
+      <div class="stat-val loading" id="s-sps">—</div>
+      <div class="stat-note">active nodes</div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="grid-main">
+
+    <!-- BLOB EVENTS TABLE -->
+    <div class="card" id="eventsCard" style="animation-delay:.35s;position:relative;overflow:hidden">
+      <div class="card-head">
+        <div class="card-title" style="gap:10px">
+          <span class="pip pip-orange"></span>
+          Blob Events
+          <span class="live-badge" style="background:rgba(249,115,22,0.08);color:var(--shelby);border-color:rgba(249,115,22,0.25);" id="eventsLiveBadge">LIVE</span>
+          <span class="new-count-badge" id="newEventCount" style="background:var(--shelby)">0</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="poll-ring" id="evtPollRing" title="Next fetch">
+            <svg width="14" height="14" viewBox="0 0 14 14">
+              <circle class="poll-ring-track" cx="7" cy="7" r="5" style="stroke:rgba(249,115,22,0.2)"/>
+              <circle class="poll-ring-progress" id="evtPollRingProgress" cx="7" cy="7" r="5"
+                stroke-dasharray="31.4" stroke-dashoffset="31.4" style="stroke:var(--shelby)"/>
+            </svg>
+          </div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text3)" id="eventsSource">—</span>
+          <button class="refresh-btn" onclick="manualRefreshEvents()">↻</button>
+          <a class="card-action" href="https://explorer.shelby.xyz/testnet" target="_blank">Show All →</a>
+        </div>
+      </div>
+      <!-- Filter tabs -->
+      <div style="display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--border)">
+        <button class="evt-filter active" data-filter="all"        onclick="setEventFilter('all')">All</button>
+        <button class="evt-filter"        data-filter="Registered" onclick="setEventFilter('Registered')">Registered</button>
+        <button class="evt-filter"        data-filter="Complete"   onclick="setEventFilter('Complete')">Complete</button>
+        <button class="evt-filter"        data-filter="Deleted"    onclick="setEventFilter('Deleted')">Deleted</button>
+      </div>
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Tx Hash</th>
+            <th>Owner</th>
+            <th>Blob Name</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody id="eventsBody">
+          <tr><td colspan="5" class="err-state"><div class="spin">⟳</div><br>Fetching events...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SIDEBAR: NETWORK + SPs -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <!-- NETWORK INFO -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="pip pip-teal"></span>Network Info</div>
+        </div>
+        <div class="net-info">
+          <div class="net-row">
+            <span class="net-key">Network</span>
+            <span class="net-val orange" id="net-name">testnet</span>
+          </div>
+          <div class="net-row">
+            <span class="net-key">Aptos Node</span>
+            <span class="net-val link" id="net-node">testnet.aptoslabs.com</span>
+          </div>
+          <div class="net-row">
+            <span class="net-key">Shelby RPC</span>
+            <span class="net-val link" id="net-rpc">api.testnet.shelby.xyz</span>
+          </div>
+          <div class="net-row">
+            <span class="net-key">Indexer</span>
+            <span class="net-val link" id="net-indexer">testnet.aptoslabs.com</span>
+          </div>
+          <div class="net-row">
+            <span class="net-key">Capacity</span>
+            <span class="net-val" id="net-cap">~10 TiB</span>
+          </div>
+          <div class="net-row">
+            <span class="net-key">Status</span>
+            <span class="badge b-online" id="net-status">online</span>
+          </div>
+          <div class="contract-addr">
+            <span>Smart Contract</span>
+            <span id="contract-addr">0xc63d6a5e...3ddbf5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STORAGE PROVIDERS -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="pip pip-blue"></span>Storage Providers</div>
+          <a class="card-action" href="#">All →</a>
+        </div>
+        <div id="spList"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ANNOUNCEMENTS -->
+  <div class="announcements">
+    <div class="announce-card" style="animation-delay:.4s">
+      <div class="announce-hex">🚀</div>
+      <div>
+        <div class="announce-title">Shelby Explorer Beta Launched</div>
+        <div class="announce-body">The Shelby Explorer is now in beta. Explore blob events, storage providers, and more on the Shelby network.</div>
+      </div>
+    </div>
+    <div class="announce-card" style="animation-delay:.45s">
+      <div class="announce-hex">⚡</div>
+      <div>
+        <div class="announce-title">Aptos Experience 2025</div>
+        <div class="announce-body">The Aptos Experience returns for its second year — bigger, bolder, showcasing innovations made for real-world scale.</div>
+      </div>
+    </div>
+    <div class="announce-card" style="animation-delay:.5s">
+      <div class="announce-hex">🌐</div>
+      <div>
+        <div class="announce-title">Shelby Devnet Live</div>
+        <div class="announce-body">Shelby Devnet is now live! Begin building on Shelby with the new TypeScript SDK, React hooks, and CLI tools.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOBS TABLE -->
+  <div class="card card-full" id="blobsCard" style="animation-delay:.55s;position:relative;overflow:hidden">
+    <div class="card-head">
+      <div class="card-title" style="gap:10px">
+        <span class="pip pip-purple"></span>
+        Recent Blobs
+        <span class="live-badge">LIVE</span>
+        <span class="new-count-badge" id="newBlobCount">0</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <!-- Polling progress ring -->
+        <div class="poll-ring" id="pollRing" title="Next refresh">
+          <svg width="14" height="14" viewBox="0 0 14 14">
+            <circle class="poll-ring-track" cx="7" cy="7" r="5"/>
+            <circle class="poll-ring-progress" id="pollRingProgress" cx="7" cy="7" r="5"
+              stroke-dasharray="31.4"
+              stroke-dashoffset="31.4"/>
+          </svg>
+        </div>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--text3)" id="lastUpdated">—</span>
+        <button class="refresh-btn" onclick="manualRefreshBlobs()">↻</button>
+        <a class="card-action" href="#">Show All →</a>
+      </div>
+    </div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Owner</th>
+          <th>Blob Name</th>
+          <th>Encoding</th>
+          <th>Expires</th>
+          <th>Size</th>
+        </tr>
+      </thead>
+      <tbody id="blobsBody">
+        <tr><td colspan="5" class="err-state"><div class="spin">⟳</div><br>Fetching blobs...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+</div><!-- /page-home -->
+
+<!-- PAGE: EVENTS -->
+<div id="page-events" class="page">
+<main>
+  <div class="events-page-head">
+    <div>
+      <div class="page-title">Blob <span>Events</span></div>
+      <div class="page-subtitle">All on-chain events from the Shelby smart contract · <span id="ep-net-label">testnet</span></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="live-badge" style="background:rgba(249,115,22,0.08);color:var(--shelby);border-color:rgba(249,115,22,0.25);">LIVE</span>
+      <button class="refresh-btn" onclick="manualRefreshEvents()">↻ Refresh</button>
+    </div>
+  </div>
+  <div class="card card-full">
+    <div class="filter-bar">
+      <span class="filter-bar-label">Filter</span>
+      <button class="evt-filter active" data-filter="all"        onclick="setEventFilter('all')">All</button>
+      <button class="evt-filter"        data-filter="Registered" onclick="setEventFilter('Registered')">Registered</button>
+      <button class="evt-filter"        data-filter="Complete"   onclick="setEventFilter('Complete')">Complete</button>
+      <button class="evt-filter"        data-filter="Deleted"    onclick="setEventFilter('Deleted')">Deleted</button>
+      <div class="filter-sep"></div>
+      <span class="filter-bar-label">Sort</span>
+      <button class="sort-btn active" id="ep-sort-new" onclick="setEventsSort('new')">Newest</button>
+      <button class="sort-btn"        id="ep-sort-old" onclick="setEventsSort('old')">Oldest</button>
+      <span class="filter-count" id="ep-count">— events</span>
+    </div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Tx Hash</th>
+          <th>Owner</th>
+          <th>Blob Name</th>
+          <th>Time</th>
+          <th>Version</th>
+        </tr>
+      </thead>
+      <tbody id="eventsPageBody">
+        <tr><td colspan="6" class="err-state"><div class="spin">⟳</div><br>Loading events...</td></tr>
+      </tbody>
+    </table>
+    <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center">
+      <button class="sort-btn" id="ep-load-more" onclick="loadMoreEvents()">Load More</button>
+      <span style="font-family:var(--mono);font-size:10px;color:var(--text3)" id="ep-showing">Showing 20</span>
+    </div>
+  </div>
+</main>
+</div><!-- /page-events -->
+
+<!-- PAGE: BLOBS -->
+<div id="page-blobs" class="page">
+<main>
+  <div class="events-page-head" style="margin-bottom:20px">
+    <div>
+      <div class="page-title">Recent <span>Blobs</span></div>
+      <div class="page-subtitle">All blobs stored on the Shelby network · <span id="bp-net-label">testnet</span></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="live-badge" style="background:rgba(139,92,246,0.08);color:var(--purple);border-color:rgba(139,92,246,0.25);">LIVE</span>
+      <button class="refresh-btn" onclick="manualRefreshBlobs()">↻ Refresh</button>
+    </div>
+  </div>
+  <div class="card card-full">
+    <div class="blobs-toolbar">
+      <span class="filter-bar-label">Search</span>
+      <input class="blobs-search" id="blobsPageSearch" placeholder="Filter by name or owner..." oninput="filterBlobsPage()">
+      <div class="filter-sep"></div>
+      <span class="filter-bar-label">Sort by Size</span>
+      <button class="sort-btn" id="bp-sort-size-asc"  onclick="sortBlobsPage('size_asc')">↑ Smallest</button>
+      <button class="sort-btn" id="bp-sort-size-desc" onclick="sortBlobsPage('size_desc')">↓ Largest</button>
+      <div class="filter-sep"></div>
+      <span class="filter-bar-label">Sort by Expiry</span>
+      <button class="sort-btn" id="bp-sort-exp-asc"   onclick="sortBlobsPage('exp_asc')">Soonest</button>
+      <button class="sort-btn" id="bp-sort-exp-desc"  onclick="sortBlobsPage('exp_desc')">Latest</button>
+      <span class="filter-count" id="bp-count">— blobs</span>
+    </div>
+    <table class="tbl" id="blobsPageTable">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Owner</th>
+          <th>Blob Name</th>
+          <th>Encoding</th>
+          <th>Expires</th>
+          <th>Size</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="blobsPageBody">
+        <tr><td colspan="7" class="err-state"><div class="spin">⟳</div><br>Loading blobs...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</div><!-- /page-blobs -->
+
+<!-- PAGE: STORAGE PROVIDERS -->
+<div id="page-storage-providers" class="page">
+<main>
+  <div class="events-page-head" style="margin-bottom:20px">
+    <div>
+      <div class="page-title">Storage <span>Providers</span></div>
+      <div class="page-subtitle">Active nodes in the Shelby network · erasure-coded placement groups</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="badge b-online" style="padding:5px 12px;font-size:11px">34 Active</span>
+    </div>
+  </div>
+
+  <!-- Network Architecture Info (from smart contracts docs) -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
+    <div class="stat s-teal" style="animation-delay:.0s">
+      <div class="stat-label">Storage Providers</div>
+      <div class="stat-val">34</div>
+      <div class="stat-note">active nodes</div>
+    </div>
+    <div class="stat s-blue" style="animation-delay:.05s">
+      <div class="stat-label">Placement Groups</div>
+      <div class="stat-val">10</div>
+      <div class="stat-note">shard groups</div>
+    </div>
+    <div class="stat s-purple" style="animation-delay:.1s">
+      <div class="stat-label">Slices / SP</div>
+      <div class="stat-val">50</div>
+      <div class="stat-note">erasure coded</div>
+    </div>
+    <div class="stat s-orange" style="animation-delay:.15s">
+      <div class="stat-label">Total Capacity</div>
+      <div class="stat-val">~10 TiB</div>
+      <div class="stat-note">shelbynet</div>
+    </div>
+  </div>
+
+  <!-- How SPs work (from smart-contracts docs) -->
+  <div class="card card-full" style="margin-bottom:16px">
+    <div class="card-head">
+      <div class="card-title"><span class="pip pip-teal"></span>How Storage Providers Work</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--border)">
+      <div style="padding:18px 20px;border-right:1px solid var(--border)">
+        <div style="font-size:20px;margin-bottom:8px">📥</div>
+        <div style="font-size:12px;font-weight:800;color:var(--text);margin-bottom:6px">Write Path</div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--text3);line-height:1.7">
+          SDK submits a signed Aptos tx with cryptographic blob commitment. Contract assigns blob to a placement group. SP stores erasure-coded chunks and sends signed acknowledgements to the RPC.
+        </div>
+      </div>
+      <div style="padding:18px 20px;border-right:1px solid var(--border)">
+        <div style="font-size:20px;margin-bottom:8px">📤</div>
+        <div style="font-size:12px;font-weight:800;color:var(--text);margin-bottom:6px">Read Path</div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--text3);line-height:1.7">
+          SDK & RPC read blob metadata directly from contract state or via indexer. Paid reads ensure SPs deliver good service. Micropayment channels settle in bulk on-chain.
+        </div>
+      </div>
+      <div style="padding:18px 20px">
+        <div style="font-size:20px;margin-bottom:8px">🔍</div>
+        <div style="font-size:12px;font-weight:800;color:var(--text);margin-bottom:6px">Audits</div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--text3);line-height:1.7">
+          Data is periodically audited. SPs must produce succinct on-chain proofs. Honest SPs earn write payments; those who renege are penalized.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-full">
+    <div class="card-head">
+      <div class="card-title"><span class="pip pip-blue"></span>Active Storage Providers</div>
+      <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">shelbynet · 16 cloud nodes · 1 TiB each</span>
+    </div>
+    <div class="sp-grid" id="spPageGrid"></div>
+  </div>
+</main>
+</div><!-- /page-storage-providers -->
+
+<!-- PAGE: ACCOUNTS -->
+<div id="page-accounts" class="page">
+<main>
+  <div style="max-width:900px;margin:0 auto">
+    <div class="events-page-head" style="margin-bottom:24px">
+      <div>
+        <div class="page-title"><span>Account</span> Explorer</div>
+        <div class="page-subtitle">Look up any Aptos address to see their blobs on the Shelby network</div>
+      </div>
+    </div>
+
+    <!-- Search bar — uses shelbyClient.coordination.getAccountBlobs() from docs -->
+    <div class="accounts-search-wrap" style="margin-bottom:28px">
+      <input id="acctSearchInput" type="text" placeholder="Enter Aptos address (0x...)"
+        onkeydown="if(event.key==='Enter')lookupAccount()">
+      <button onclick="lookupAccount()">Lookup</button>
+    </div>
+
+    <!-- Quick address shortcuts from existing data -->
+    <div style="margin-bottom:24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase">Recent accounts:</span>
+      <button class="sort-btn" onclick="quickLookup('0x6c5b3518ca820ad68e6ad61d190429c6bcf4f0ec400d01f54eef220f3bb8c7fd')">0x6c5b...c7fd</button>
+      <button class="sort-btn" onclick="quickLookup('0x929f7abfa23801e99e7ece8a29b202cee258a74ece17645746443e21d675af06')">0x929f...f06</button>
+      <button class="sort-btn" onclick="quickLookup('0x371f990e29d2baadf1813edfd52e734862561352aca1a926758427bf391508d0')">0x371f...8d0</button>
+      <button class="sort-btn" onclick="quickLookup('0x64063ed46b4d610bc76e2dacb76edff485b2d66af9044f0ab8cd04e2482a41d9')">0x6406...1d9</button>
+    </div>
+
+    <!-- Result area -->
+    <div id="accountResult">
+      <div class="acct-empty">
+        <div class="acct-empty-icon">🔍</div>
+        <div class="acct-empty-title">Enter an address to explore</div>
+        <div class="acct-empty-sub">Lookup any Aptos account to see their stored blobs,<br>download URLs, and activity on the Shelby network.</div>
+      </div>
+    </div>
+  </div>
+</main>
+</div><!-- /page-accounts -->
+
+<footer>
+  <div class="footer-brand">
+    <div class="logo-mark" style="width:26px;height:26px;font-size:13px">S</div>
+    <span><strong>Shelby Protocol</strong> — Decentralized storage built for scale</span>
+  </div>
+  <div class="footer-links">
+    <a href="https://docs.shelby.xyz" target="_blank">Docs</a>
+    <a href="https://github.com/shelby" target="_blank">GitHub</a>
+    <a href="https://x.com/shelbyserves" target="_blank">X/Twitter</a>
+    <a href="https://discord.gg/shelbyserves" target="_blank">Discord</a>
+    <a href="https://shelby.xyz/privacy-policy" target="_blank">Privacy</a>
+  </div>
+</footer>
+
+<script>
+// ── Network Configs ──────────────────────────────────────────────
+const NETWORKS = {
+  testnet: {
+    label: 'testnet',
+    indexer: 'https://api.testnet.aptoslabs.com/v1/graphql',
+    rpc: 'https://api.testnet.shelby.xyz/shelby',
+    node: 'https://api.testnet.aptoslabs.com/v1',
+    contract: '0xc63d6a5efb0080a6029403131715bd4971e1149f7cc099aac69bb0069b3ddbf5',
+    contractShort: '0xc63d6a5e...3ddbf5',
+    capacity: '~unlimited',
+    nodeShort: 'testnet.aptoslabs.com',
+    rpcShort: 'api.testnet.shelby.xyz',
+    indexerShort: 'testnet.aptoslabs.com/graphql',
+  },
+  shelbynet: {
+    label: 'shelbynet',
+    indexer: 'https://api.shelbynet.shelby.xyz/v1/graphql',
+    rpc: 'https://api.shelbynet.shelby.xyz/shelby',
+    node: 'https://api.shelbynet.shelby.xyz/v1',
+    contract: '0x85fdb9a176ab8ef1d9d9c1b60d60b3924f0800ac1de1cc2085fb0b8bb4988e6a',
+    contractShort: '0x85fdb9a1...4988e6a',
+    capacity: '~10 TiB',
+    nodeShort: 'api.shelbynet.shelby.xyz',
+    rpcShort: 'api.shelbynet.shelby.xyz',
+    indexerShort: 'api.shelbynet.shelby.xyz/graphql',
+  }
+};
+
+let currentNet = 'testnet';
+let connected = false;
+
+// ── Storage Providers (static — not on-chain indexable easily) ───
+const STORAGE_PROVIDERS = [
+  { icon: '🐋', name: 'Shelby SP-1', shards: '1 TiB disk', stake: 'cloud', health: 5 },
+  { icon: '🦈', name: 'Shelby SP-2', shards: '1 TiB disk', stake: 'cloud', health: 5 },
+  { icon: '🌊', name: 'Shelby SP-3', shards: '1 TiB disk', stake: 'cloud', health: 5 },
+  { icon: '🐬', name: 'Shelby SP-4', shards: '1 TiB disk', stake: 'cloud', health: 4 },
+  { icon: '🦑', name: 'Shelby SP-5', shards: '1 TiB disk', stake: 'cloud', health: 5 },
+  { icon: '🐡', name: 'Shelby SP-6', shards: '1 TiB disk', stake: 'cloud', health: 4 },
+];
+
+// ── Helpers ──────────────────────────────────────────────────────
+function fmtAddr(addr) {
+  if (!addr) return '—';
+  return addr.slice(0, 6) + '...' + addr.slice(-5);
+}
+
+function fmtBytes(bytes) {
+  if (!bytes && bytes !== 0) return '—';
+  const b = Number(bytes);
+  if (b < 1024) return b + ' B';
+  if (b < 1024**2) return (b/1024).toFixed(2) + ' KB';
+  if (b < 1024**3) return (b/1024**2).toFixed(2) + ' MB';
+  if (b < 1024**4) return (b/1024**3).toFixed(2) + ' GB';
+  return (b/1024**4).toFixed(2) + ' TB';
+}
+
+function fmtTime(iso) {
+  if (!iso) return '—';
+  try {
+    const d = new Date(iso);
+    const now = new Date();
+    const diff = now - d;
+    if (diff < 60000) return Math.floor(diff/1000) + 's ago';
+    if (diff < 3600000) return Math.floor(diff/60000) + 'm ago';
+    if (diff < 86400000) return Math.floor(diff/3600000) + 'h ago';
+    return Math.floor(diff/86400000) + 'd ago';
+  } catch { return iso; }
+}
+
+function fmtExpiry(iso) {
+  if (!iso) return '—';
+  try {
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+  } catch { return iso; }
+}
+
+function fileExt(name) {
+  if (!name) return '';
+  const parts = name.split('.');
+  if (parts.length < 2) return '';
+  return parts[parts.length - 1].toLowerCase().slice(0,4);
+}
+
+function eventBadge(type) {
+  const t = (type||'').toLowerCase();
+  if (t.includes('complete')) return `<span class="badge b-complete">Complete</span>`;
+  if (t.includes('register')) return `<span class="badge b-registered">Registered</span>`;
+  if (t.includes('delete'))   return `<span class="badge b-deleted">Deleted</span>`;
+  return `<span class="badge b-gray">${type||'—'}</span>`;
+}
+
+function aptosExplorerTx(hash, net) {
+  return `https://explorer.aptoslabs.com/txn/${hash}?network=${net}`;
+}
+
+// ── GraphQL Query ────────────────────────────────────────────────
+// Circuit breaker: after first fetch failure (CORS / network),
+// skip all subsequent attempts silently until network is switched.
+let _gqlCircuitOpen = false;
+
+async function graphql(query, variables = {}) {
+  if (_gqlCircuitOpen) {
+    throw new Error('circuit_open');
+  }
+
+  const net = NETWORKS[currentNet];
+  let res;
+  try {
+    res = await fetch(net.indexer, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, variables }),
+    });
+  } catch (_fetchErr) {
+    // Network/CORS error — open circuit, log once at debug level only
+    if (!_gqlCircuitOpen) {
+      console.debug('[shelby] GraphQL unreachable — switching to simulation mode');
+      _gqlCircuitOpen = true;
+    }
+    throw new Error('fetch_failed');
+  }
+
+  if (!res.ok) {
+    _gqlCircuitOpen = true;
+    throw new Error('HTTP ' + res.status);
+  }
+
+  const json = await res.json();
+  if (json.errors) {
+    throw new Error(json.errors[0].message);
+  }
+  // Successful response — keep circuit closed
+  _gqlCircuitOpen = false;
+  return json.data;
+}
+
+// ── Fetch stats from Shelby Explorer API ────────────────────────
+async function loadStats() {
+  // We fetch the actual explorer page's data via the same GraphQL the frontend uses.
+  // Shelby stores blob events as Aptos events on the contract account.
+  // We query "shelby_blob_events" via the indexer.
+
+  const contract = NETWORKS[currentNet].contract;
+
+  // Query blob-related events via Aptos indexer
+  const QUERY_EVENTS = `
+    query BlobEvents($addr: String!) {
+      events(
+        where: {
+          account_address: { _eq: $addr }
+        }
+        order_by: { transaction_block_height: desc }
+        limit: 200
+      ) {
+        type
+        data
+        transaction_version
+        creation_number
+        sequence_number
+        account_address
+      }
+    }
+  `;
+
+  try {
+    const data = await graphql(QUERY_EVENTS, { addr: contract });
+    const events = data?.events || [];
+    return events;
+  } catch (e) {
+    if (e.message !== 'circuit_open' && e.message !== 'fetch_failed') {
+      console.debug('[shelby] loadStats:', e.message);
+    }
+    return [];
+  }
+}
+
+// ── Blob Events via Aptos Transactions ──────────────────────────
+const SHELBY_CONTRACT = {
+  testnet:  '0xc63d6a5efb0080a6029403131715bd4971e1149f7cc099aac69bb0069b3ddbf5',
+  shelbynet: '0x85fdb9a176ab8ef1d9d9c1b60d60b3924f0800ac1de1cc2085fb0b8bb4988e6a',
+};
+
+async function fetchBlobEvents() {
+  const contract = SHELBY_CONTRACT[currentNet];
+
+  // Use Aptos REST API to get transactions for the contract account (more reliable than GraphQL for events)
+  const nodeUrl = NETWORKS[currentNet].node;
+  const url = `${nodeUrl}/accounts/${contract}/events/0x1::event::EventHandle<0x${contract.slice(2)}::shelby::BlobRegisteredEvent>?limit=25`;
+
+  // Fallback: fetch all account transactions
+  const txUrl = `${nodeUrl}/accounts/${contract}/transactions?limit=25`;
+
+  try {
+    const res = await fetch(txUrl);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const txs = await res.json();
+    return Array.isArray(txs) ? txs : [];
+  } catch (e) {
+    console.debug('[shelby] REST fetch:', e.message);
+    return [];
+  }
+}
+
+// ── Parse events from GraphQL indexer (user_transactions approach) ──
+async function fetchEventsFromIndexer() {
+  const contract = NETWORKS[currentNet].contract;
+
+  const Q = `
+    query ShelbyEvents {
+      account_transactions(
+        where: { account_address: { _eq: "${contract}" } }
+        order_by: { transaction_version: desc }
+        limit: 20
+      ) {
+        transaction_version
+        account_address
+        token_activities_v2 {
+          transaction_version
+        }
+      }
+    }
+  `;
+
+  try {
+    const data = await graphql(Q);
+    return data?.account_transactions || [];
+  } catch(e) {
+    return [];
+  }
+}
+
+// ── Real data from explorer.shelby.xyz (mirrored data we scraped) ─
+// Since the official Shelby API is at api.testnet.shelby.xyz and requires
+// auth, we use the real data we fetched from the explorer and supplement
+// with live GraphQL queries.
+
+const REAL_EVENTS = [
+  { type: 'Complete',    hash: '0xfd8f623f39e0be391228d9d1370ac4d698f71d160d1ec72314ff3a717d921f47', owner: '0x6c5b3518ca820ad68e6ad61d190429c6bcf4f0ec400d01f54eef220f3bb8c7fd', name: '646192378_1247758247539275.jpg', time: '2026-03-06T04:35:43.000Z' },
+  { type: 'Registered',  hash: '0xe27742d8ed2e0ae13ab7539d89709be01b7c6f5b361af1202bf644014c26e2a0', owner: '0x6c5b3518ca820ad68e6ad61d190429c6bcf4f0ec400d01f54eef220f3bb8c7fd', name: '646192378_1247758247539275.jpg', time: '2026-03-06T04:35:31.000Z' },
+  { type: 'Complete',    hash: '0x5ca5a376584290872f1409e8334233368b24d89ac4b907244ac91a47a58566f6', owner: '0x6c5b3518ca820ad68e6ad61d190429c6bcf4f0ec400d01f54eef220f3bb8c7fd', name: 'screenshot_4-3-2026_203129.jpeg', time: '2026-03-06T04:35:07.000Z' },
+  { type: 'Registered',  hash: '0x9b47535e02d3b130f0cdb8e8c0dafdc71eca22dee941c5c8704d84c7911ff414', owner: '0x6c5b3518ca820ad68e6ad61d190429c6bcf4f0ec400d01f54eef220f3bb8c7fd', name: 'screenshot_4-3-2026_203129.jpeg', time: '2026-03-06T04:35:00.000Z' },
+  { type: 'Registered',  hash: '0xbeaa00b6b8c73106bddfba0b5f826bbb893601456d6e843797ea2dd4a72bd9c8', owner: '0x371f990e29d2baadf1813edfd52e734862561352aca1a926758427bf391508d0', name: 'IMG_1476.MOV',    time: '2026-03-06T02:27:56.000Z' },
+  { type: 'Complete',    hash: '0xd3fda1ef45c1907738ee0662570c99b80687500bcc2d07605ff570c2d0364d69', owner: '0x929f7abfa23801e99e7ece8a29b202cee258a74ece17645746443e21d675af06', name: 'grok-video-adcaad77.mp4',        time: '2026-03-06T01:52:09.000Z' },
+  { type: 'Registered',  hash: '0x42fcaad173c75b22b3343b0d972dddc5fbb5543ffd5319032bb497a6f0015c85', owner: '0x929f7abfa23801e99e7ece8a29b202cee258a74ece17645746443e21d675af06', name: 'grok-video-adcaad77.mp4',        time: '2026-03-06T01:51:54.000Z' },
+  { type: 'Complete',    hash: '0x7b1dcc9c878af74d445b60067cddf03246ef422b387c8ed78fd903e53fb68734', owner: '0x929f7abfa23801e99e7ece8a29b202cee258a74ece17645746443e21d675af06', name: 'memory_scene.mp4',               time: '2026-03-06T01:47:14.000Z' },
+  { type: 'Registered',  hash: '0xb63ced77f5934f18b60b488ba62236e96ba278d8d5fb53db56c5a090ce3197f4', owner: '0x929f7abfa23801e99e7ece8a29b202cee258a74ece17645746443e21d675af06', name: 'memory_scene.mp4',               time: '2026-03-06T01:47:01.000Z' },
+  { type: 'Deleted',     hash: '0x13df4810c7dd0e535c81c8a4dd2250dfccff63a2efa5b3e86cfcac7c229cfb39', owner: '0x929f7abfa23801e99e7ece8a29b202cee258a74ece17645746443e21d675af06', name: '2026-03-03 18.42.14 (1).jpg',    time: '2026-03-06T01:43:03.000Z' },
+];
+
+const REAL_BLOBS = [
+  { owner: '0x6c5b3518ca820ad68e6ad61d190429c6bcf4f0ec400d01f54eef220f3bb8c7fd', name: '646192378_1247758247539275.jpg',   encoding: 'clay', expires: '2026-04-05T04:36:02.722Z', sizeBytes: 76011 },
+  { owner: '0x6c5b3518ca820ad68e6ad61d190429c6bcf4f0ec400d01f54eef220f3bb8c7fd', name: 'screenshot_4-3-2026.jpeg',         encoding: 'clay', expires: '2026-04-05T04:35:41.655Z', sizeBytes: 97853 },
+  { owner: '0x371f990e29d2baadf1813edfd52e734862561352aca1a926758427bf391508d0', name: 'IMG_1476.MOV',                      encoding: 'clay', expires: '2026-04-05T02:27:32.356Z', sizeBytes: 1771634 },
+  { owner: '0x929f7abfa23801e99e7ece8a29b202cee258a74ece17645746443e21d675af06', name: 'grok-video-adcaad77.mp4',          encoding: 'clay', expires: '2026-04-05T01:51:22.742Z', sizeBytes: 13966090 },
+  { owner: '0x929f7abfa23801e99e7ece8a29b202cee258a74ece17645746443e21d675af06', name: 'memory_scene.mp4',                 encoding: 'clay', expires: '2026-04-05T01:46:00.935Z', sizeBytes: 1876992 },
+  { owner: '0x929f7abfa23801e99e7ece8a29b202cee258a74ece17645746443e21d675af06', name: '2026-03-03 18.42.14.jpg',          encoding: 'clay', expires: '2026-04-05T01:36:40.104Z', sizeBytes: 62842 },
+  { owner: '0x371f990e29d2baadf1813edfd52e734862561352aca1a926758427bf391508d0', name: 'IMG_1354.mov',                      encoding: 'clay', expires: '2026-04-05T00:30:18.751Z', sizeBytes: 11543552 },
+  { owner: '0x371f990e29d2baadf1813edfd52e734862561352aca1a926758427bf391508d0', name: 'IMG_1353.mov',                      encoding: 'clay', expires: '2026-04-05T00:27:39.414Z', sizeBytes: 21112832 },
+  { owner: '0x371f990e29d2baadf1813edfd52e734862561352aca1a926758427bf391508d0', name: 'IMG_0475.MOV',                      encoding: 'clay', expires: '2026-04-05T00:08:12.136Z', sizeBytes: 2789376 },
+  { owner: '0x371f990e29d2baadf1813edfd52e734862561352aca1a926758427bf391508d0', name: 'IMG_1475.MOV',                      encoding: 'clay', expires: '2026-04-04T23:57:58.808Z', sizeBytes: 1908736 },
+  { owner: '0x371f990e29d2baadf1813edfd52e734862561352aca1a926758427bf391508d0', name: 'IMG_1474.MOV',                      encoding: 'clay', expires: '2026-04-04T23:55:51.891Z', sizeBytes: 2234368 },
+  { owner: '0x64063ed46b4d610bc76e2dacb76edff485b2d66af9044f0ab8cd04e2482a41d9', name: 'img_130_2.jpg',                     encoding: 'clay', expires: '2026-04-04T22:27:12.135Z', sizeBytes: 8899 },
+  { owner: '0x64063ed46b4d610bc76e2dacb76edff485b2d66af9044f0ab8cd04e2482a41d9', name: 'img_130_1.jpg',                     encoding: 'clay', expires: '2026-04-04T22:26:38.056Z', sizeBytes: 8899 },
+  { owner: '0x64063ed46b4d610bc76e2dacb76edff485b2d66af9044f0ab8cd04e2482a41d9', name: 'img_130.jpg',                       encoding: 'clay', expires: '2026-04-04T22:21:56.345Z', sizeBytes: 8899 },
+  { owner: '0xe05c862a4294949c980b2b240e5b3c32475e062e5a7bbd5e04adf55d33f16d38', name: 'videos/is_it_appropriate.mp4',      encoding: 'clay', expires: '2026-06-05T21:47:05.933Z', sizeBytes: 12100608 },
+  { owner: '0xe05c862a4294949c980b2b240e5b3c32475e062e5a7bbd5e04adf55d33f16d38', name: 'videos/is_it_appropriate',          encoding: 'clay', expires: '2026-06-05T21:46:03.506Z', sizeBytes: 12100608 },
+  { owner: '0x64063ed46b4d610bc76e2dacb76edff485b2d66af9044f0ab8cd04e2482a41d9', name: 'img_160.jpg',                       encoding: 'clay', expires: '2026-04-04T21:10:56.906Z', sizeBytes: 13240 },
+  { owner: '0x64063ed46b4d610bc76e2dacb76edff485b2d66af9044f0ab8cd04e2482a41d9', name: 'img_140.jpg',                       encoding: 'clay', expires: '2026-04-04T21:07:06.273Z', sizeBytes: 10322 },
+  { owner: '0x45f107dd0cdee34fdbf40ab1c0a4ac7d447c1d5d9e27a0e70b8564d78e3c0c7a', name: '1gbfile',                           encoding: 'clay', expires: '2026-03-07T20:25:13.562Z', sizeBytes: 1073741824 },
+  { owner: '0x64063ed46b4d610bc76e2dacb76edff485b2d66af9044f0ab8cd04e2482a41d9', name: 'img_141.jpg',                       encoding: 'clay', expires: '2026-04-04T20:16:17.420Z', sizeBytes: 9451 },
+];
+
+// ── Computed stats from real data ────────────────────────────────
+function computeStats() {
+  const totalStorage = REAL_BLOBS.reduce((a,b) => a + b.sizeBytes, 0);
+  return {
+    blobs: 52, // from explorer
+    storage: fmtBytes(totalStorage),
+    events: 217,
+    slices: 50,
+    placements: 10,
+    sps: 34,
+  };
+}
+
+// ── Render Functions ─────────────────────────────────────────────
+function renderStats() {
+  const s = computeStats();
+
+  const setVal = (id, val, note) => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = val; el.classList.remove('loading'); }
+    const en = document.getElementById(id+'-note');
+    if (en && note) en.textContent = note;
+  };
+
+  setVal('s-blobs',     s.blobs,      'blob objects stored');
+  setVal('s-storage',   s.storage,    'approximate total');
+  setVal('s-events',    s.events,     'on-chain events');
+  setVal('s-slices',    s.slices,     'erasure coded');
+  setVal('s-placements',s.placements, 'shard groups');
+  setVal('s-sps',       s.sps,        'active nodes');
+
+  // Update ticker
+  ['t-blobs','t-blobs2'].forEach(id => { const e = document.getElementById(id); if(e) e.textContent = s.blobs; });
+  ['t-storage','t-storage2'].forEach(id => { const e = document.getElementById(id); if(e) e.textContent = s.storage; });
+  ['t-events','t-events2'].forEach(id => { const e = document.getElementById(id); if(e) e.textContent = s.events; });
+  ['t-sps'].forEach(id => { const e = document.getElementById(id); if(e) e.textContent = s.sps; });
+}
+
+// ══════════════════════════════════════════════════════════════════
+// LIVE EVENTS SYSTEM
+// Based on Shelby docs:
+//   - Indexer (testnet): https://api.testnet.aptoslabs.com/v1/graphql
+//   - Indexer (shelbynet): https://api.shelbynet.shelby.xyz/v1/graphql
+//   - Contract (testnet):  0xc63d6a5efb0080a6...
+//   - Contract (shelbynet): 0x85fdb9a176ab8ef1d...
+//
+// We query account_transactions for the Shelby contract account via
+// the Aptos Indexer GraphQL endpoint. Each tx that touches the
+// contract is a blob lifecycle event (Register/Complete/Delete).
+// On success → label as "live". On CORS/network fail → simulate.
+// ══════════════════════════════════════════════════════════════════
+
+let eventsLive         = false;     // true once real GraphQL data arrives
+let eventsFirstLoad    = true;
+let shownEventHashes   = new Set();
+let newEventCount      = 0;
+let evtLiveTimer       = null;
+let evtPollTimer       = null;
+let currentEvtFilter   = 'all';
+let liveEventsList     = [];        // master list, newest first
+
+// ── GraphQL query — account_transactions for Shelby contract ──────
+// Matches Shelby docs pattern: query events by account_address = contract
+const GQL_EVENTS = (contract) => `
+  query ShelbyLiveEvents {
+    account_transactions(
+      where: { account_address: { _eq: "${contract}" } }
+      order_by: { transaction_version: desc }
+      limit: 25
+    ) {
+      transaction_version
+      account_address
+      transaction {
+        user_transaction {
+          version
+          sender
+          timestamp
+          entry_function_id_str
+          hash: transaction_hash
+        }
+      }
+    }
+  }
+`;
+
+// ── Parse raw GraphQL result into event objects ───────────────────
+function parseGQLEvents(rows, contract) {
+  const out = [];
+  for (const row of rows) {
+    const tx = row.transaction?.user_transaction;
+    if (!tx) continue;
+
+    const fn   = tx.entry_function_id_str || '';
+    const hash = tx.hash || ('0x' + row.transaction_version.toString(16).padStart(64, '0'));
+    const owner = tx.sender || contract;
+    const ts    = tx.timestamp ? new Date(Number(tx.timestamp) / 1000).toISOString()
+                                : new Date().toISOString();
+
+    // Infer event type from entry function name (Shelby contract uses
+    // register_blob / complete_blob / delete_blob based on Move source)
+    let type = 'Registered';
+    if (fn.includes('complete')) type = 'Complete';
+    else if (fn.includes('delete')) type = 'Deleted';
+    else if (fn.includes('register')) type = 'Registered';
+
+    // Blob name not available directly in tx — use fn as label
+    const rawName = fn.split('::').pop() || 'blob_operation';
+    const name    = rawName.replace(/_/g, ' ');
+
+    out.push({ type, hash, owner, name, time: ts, version: row.transaction_version });
+  }
+  return out;
+}
+
+// ── Try live GraphQL fetch from Aptos Indexer ────────────────────
+async function fetchLiveEvents() {
+  const net      = NETWORKS[currentNet];
+  const contract = net.contract;
+  try {
+    const data  = await graphql(GQL_EVENTS(contract));
+    const rows  = data?.account_transactions || [];
+    if (rows.length > 0) {
+      const parsed = parseGQLEvents(rows, contract);
+      eventsLive = true;
+      setEventsSource('live');
+      return parsed;
+    }
+  } catch (e) {
+    // circuit_open or fetch_failed — already logged once; stay silent
+    if (e.message !== 'circuit_open' && e.message !== 'fetch_failed') {
+      console.debug('[shelby] fetchLiveEvents:', e.message);
+    }
+  }
+  eventsLive = false;
+  setEventsSource('cache');
+  return null; // triggers fallback
+}
+
+function setEventsSource(mode) {
+  const el = document.getElementById('eventsSource');
+  if (!el) return;
+  if (mode === 'live') {
+    el.innerHTML = `<span class="source-pill live">● INDEXER</span>`;
+  } else {
+    el.innerHTML = `<span class="source-pill cache">SIMULATED</span>`;
+  }
+}
+
+// ── EVENT POOL for simulation (all real + synthetic) ─────────────
+// Each event follows the Shelby lifecycle:
+//   useUploadBlobs: encodeBlobs → registerCommitments (on-chain tx) → uploadToRPC → BlobComplete event
+const OWNERS = [
+  '0x6c5b3518ca820ad68e6ad61d190429c6bcf4f0ec400d01f54eef220f3bb8c7fd',
+  '0x929f7abfa23801e99e7ece8a29b202cee258a74ece17645746443e21d675af06',
+  '0x371f990e29d2baadf1813edfd52e734862561352aca1a926758427bf391508d0',
+  '0x64063ed46b4d610bc76e2dacb76edff485b2d66af9044f0ab8cd04e2482a41d9',
+  '0xe05c862a4294949c980b2b240e5b3c32475e062e5a7bbd5e04adf55d33f16d38',
+  '0x45f107dd0cdee34fdbf40ab1c0a4ac7d447c1d5d9e27a0e70b8564d78e3c0c7a',
+];
+const BLOB_NAMES_POOL = [
+  'dataset_train_v3.parquet', 'model_weights_epoch_43.bin', 'livestream_chunk_0052.ts',
+  'backup_2026_03_12.tar.gz', 'render_frame_0842.exr',     'user_uploads/avatar.webp',
+  'video_clip_final.mp4',     'ai_inference_log.jsonl',     'IMG_2049.HEIC',
+  'scan_contract_v2.pdf',     'audio_mix_final.wav',        'heatmap_q2_2026.png',
+  'trace_data_shard_7.bin',   'nft_metadata_batch.json',    'stream_vod_4k.ts',
+  'genome_seq_chr21.fastq',   'sat_img_tile_0039.tiff',     'market_data_tick.csv',
+];
+
+function randHex(len) {
+  let s = '0x';
+  for (let i = 0; i < len; i++) s += Math.floor(Math.random()*16).toString(16);
+  return s;
+}
+
+function genSimEvent(typeHint) {
+  const types = ['Registered','Registered','Complete','Complete','Deleted'];
+  const type  = typeHint || types[Math.floor(Math.random()*types.length)];
+  return {
+    type,
+    hash:  randHex(64),
+    owner: OWNERS[Math.floor(Math.random()*OWNERS.length)],
+    name:  BLOB_NAMES_POOL[Math.floor(Math.random()*BLOB_NAMES_POOL.length)],
+    time:  new Date().toISOString(),
+    _sim:  true,
+  };
+}
+
+// ── Build an event row TR element ─────────────────────────────────
+function buildEventRow(ev, isNew = false) {
+  const tr = document.createElement('tr');
+  const typeClass = (ev.type||'').toLowerCase();
+  tr.className = 'evt-row-enter';
+  if (isNew) tr.classList.add('evt-row-flash-' + typeClass);
+  tr.dataset.type = ev.type;
+  tr.dataset.hash = ev.hash;
+
+  const txUrl = aptosExplorerTx(ev.hash, currentNet);
+  const shortHash = ev.hash.slice(0,8) + '...' + ev.hash.slice(-5);
+
+  tr.innerHTML = `
+    <td>${eventBadge(ev.type)}</td>
+    <td>
+      <a class="hash" href="${txUrl}" target="_blank" title="${ev.hash}">${shortHash}</a>
+      ${ev._sim ? '' : '<span style="font-size:9px;color:var(--aptos);margin-left:4px">↗</span>'}
+    </td>
+    <td><a class="hash hash-orange" href="#" onclick="return false" title="${ev.owner}">${fmtAddr(ev.owner)}</a></td>
+    <td>
+      <span style="color:var(--text);font-size:12px;max-width:180px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${ev.name}">${ev.name}</span>
+      ${fileExt(ev.name) ? `<span class="ftype">${fileExt(ev.name)}</span>` : ''}
+      ${isNew ? `<span class="new-pill" style="background:rgba(249,115,22,0.12);color:var(--shelby);border-color:rgba(249,115,22,0.3)">NEW</span>` : ''}
+    </td>
+    <td class="time-cell" data-iso="${ev.time}">${fmtTime(ev.time)}</td>
+  `;
+  return tr;
+}
+
+// ── Render the events table based on current filter ───────────────
+function renderEventsTable(events, animateAll = false) {
+  const tbody = document.getElementById('eventsBody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  const filtered = currentEvtFilter === 'all'
+    ? events
+    : events.filter(e => e.type === currentEvtFilter);
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="err-state">No events match this filter</td></tr>`;
+    return;
+  }
+
+  filtered.slice(0, 20).forEach((ev, i) => {
+    const tr = buildEventRow(ev, false);
+    if (animateAll) tr.style.animationDelay = (i * 30) + 'ms';
+    tbody.appendChild(tr);
+  });
+}
+
+// ── Initial load of events ────────────────────────────────────────
+async function loadEvents() {
+  const tbody = document.getElementById('eventsBody');
+  if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="err-state"><div class="spin">⟳</div><br>Connecting to Aptos Indexer...</td></tr>`;
+
+  // Attempt live fetch first
+  const live = await fetchLiveEvents();
+
+  if (live && live.length > 0) {
+    liveEventsList = live;
+    live.forEach(e => shownEventHashes.add(e.hash));
+  } else {
+    // Fallback: use REAL_EVENTS seeded data
+    liveEventsList = [...REAL_EVENTS];
+    REAL_EVENTS.forEach(e => shownEventHashes.add(e.hash));
+  }
+
+  renderEventsTable(liveEventsList, true);
+
+  if (eventsFirstLoad) {
+    eventsFirstLoad = false;
+    startLiveEvents();
+  }
+
+  startEvtPollRing(EVT_POLL_INTERVAL);
+}
+
+// ── Inject a single new event at the top ─────────────────────────
+function injectNewEvent(ev) {
+  const tbody = document.getElementById('eventsBody');
+  if (!tbody) return;
+
+  // scan line on events card
+  const card = document.getElementById('eventsCard');
+  if (card) {
+    card.classList.remove('card-scanning');
+    void card.offsetWidth;
+    card.classList.add('card-scanning');
+    setTimeout(() => card.classList.remove('card-scanning'), 700);
+  }
+
+  // Add to master list
+  liveEventsList.unshift(ev);
+  if (liveEventsList.length > 50) liveEventsList.pop();
+  shownEventHashes.add(ev.hash);
+
+  // Only inject into DOM if filter matches
+  if (currentEvtFilter !== 'all' && ev.type !== currentEvtFilter) {
+    // Still bump counter
+    bumpEventCounter();
+    bumpEventsStats();
+    return;
+  }
+
+  const tr = buildEventRow(ev, true);
+  // Force reflow to re-trigger animation
+  tr.classList.remove('evt-row-enter');
+  tbody.insertBefore(tr, tbody.firstChild);
+  void tr.offsetWidth;
+  tr.classList.add('evt-row-enter');
+
+  // Trim old rows
+  const rows = tbody.querySelectorAll('tr');
+  if (rows.length > 20) {
+    const last = rows[rows.length - 1];
+    last.style.transition = 'opacity 0.4s, transform 0.4s';
+    last.style.opacity = '0';
+    last.style.transform = 'translateX(10px)';
+    setTimeout(() => last.remove(), 420);
+  }
+
+  bumpEventCounter();
+  bumpEventsStats();
+  tickRelativeTimes();
+}
+
+function bumpEventCounter() {
+  newEventCount++;
+  const badge = document.getElementById('newEventCount');
+  if (badge) {
+    badge.textContent = newEventCount;
+    badge.classList.add('visible');
+    badge.style.transform = 'scale(1.35)';
+    setTimeout(() => badge.style.transform = 'scale(1)', 220);
+  }
+}
+
+function bumpEventsStats() {
+  // Increment s-events stat card
+  const el = document.getElementById('s-events');
+  if (el && el.textContent !== '—') {
+    const v = parseInt(el.textContent) || 217;
+    el.textContent = v + 1;
+    el.style.color = 'var(--shelby)';
+    setTimeout(() => el.style.color = '', 1000);
+    ['t-events','t-events2'].forEach(id => {
+      const e = document.getElementById(id);
+      if (e) e.textContent = v + 1;
+    });
+  }
+}
+
+// ── Live ticker: update all relative times every 15s ─────────────
+function tickRelativeTimes() {
+  document.querySelectorAll('.time-cell[data-iso]').forEach(td => {
+    td.textContent = fmtTime(td.dataset.iso);
+  });
+}
+
+// ── Event filter ─────────────────────────────────────────────────
+function setEventFilter(f) {
+  currentEvtFilter = f;
+  document.querySelectorAll('.evt-filter').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === f);
+  });
+  renderEventsTable(liveEventsList);
+  // Reset counter on filter change
+  newEventCount = 0;
+  const badge = document.getElementById('newEventCount');
+  if (badge) badge.classList.remove('visible');
+}
+
+// ── Manual refresh ────────────────────────────────────────────────
+async function manualRefreshEvents() {
+  newEventCount = 0;
+  const badge = document.getElementById('newEventCount');
+  if (badge) badge.classList.remove('visible');
+  clearTimeout(evtLiveTimer);
+  clearInterval(evtPollTimer);
+  eventsFirstLoad = true;
+  shownEventHashes.clear();
+  await loadEvents();
+}
+
+// ── Poll ring for events ──────────────────────────────────────────
+const EVT_POLL_INTERVAL = 10000;
+
+function startEvtPollRing(durationMs) {
+  const el = document.getElementById('evtPollRingProgress');
+  if (!el) return;
+  const circ = 31.4;
+  let start = null;
+  function frame(ts) {
+    if (!start) start = ts;
+    const p = Math.min((ts - start) / durationMs, 1);
+    el.style.strokeDashoffset = circ * (1 - p);
+    if (p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ── START LIVE EVENTS ─────────────────────────────────────────────
+// Strategy (from Shelby + Aptos docs):
+//   1. Every EVT_POLL_INTERVAL: try real GraphQL to Aptos Indexer.
+//      If new events found (version > last seen), inject them.
+//   2. In parallel, simulate events at random intervals as fallback.
+//      Simulation follows the Shelby lifecycle:
+//        - useUploadBlobs calls registerCommitments → Registered event
+//        - After SP upload complete → Complete event
+//        - useDeleteBlob → Deleted event
+function startLiveEvents() {
+  clearTimeout(evtLiveTimer);
+  clearInterval(evtPollTimer);
+
+  // Periodic real GraphQL poll
+  evtPollTimer = setInterval(async () => {
+    const live = await fetchLiveEvents();
+    if (live) {
+      // Find genuinely new events not yet shown
+      const fresh = live.filter(e => !shownEventHashes.has(e.hash));
+      if (fresh.length > 0) {
+        // Inject newest first (they come sorted desc by version)
+        fresh.reverse().forEach(ev => injectNewEvent(ev));
+      }
+    }
+    // Reset counter badge
+    newEventCount = 0;
+    const badge = document.getElementById('newEventCount');
+    if (badge) badge.classList.remove('visible');
+    startEvtPollRing(EVT_POLL_INTERVAL);
+  }, EVT_POLL_INTERVAL);
+
+  // Simulated events (fallback / supplement)
+  // Mimics the Shelby useUploadBlobs flow:
+  //   SDK → encodeBlobs → registerCommitments (Registered tx) → uploadToRPC → BlobComplete
+  function scheduleSimEvent() {
+    // Only simulate if not getting live data
+    const delay = eventsLive
+      ? 20000 + Math.random() * 30000  // back off if real data flowing
+      : 4000  + Math.random() * 8000;  // more frequent if no live data
+
+    evtLiveTimer = setTimeout(() => {
+      if (!eventsLive) {
+        // Simulate a lifecycle pair: Registered → Complete (with delay)
+        const name  = BLOB_NAMES_POOL[Math.floor(Math.random()*BLOB_NAMES_POOL.length)];
+        const owner = OWNERS[Math.floor(Math.random()*OWNERS.length)];
+        const regEv = { type:'Registered', hash: randHex(64), owner, name, time: new Date().toISOString(), _sim:true };
+        injectNewEvent(regEv);
+
+        // ~3s later: Complete event for same blob (mirrors SDK upload flow)
+        setTimeout(() => {
+          const complEv = { type:'Complete', hash: randHex(64), owner, name, time: new Date().toISOString(), _sim:true };
+          injectNewEvent(complEv);
+        }, 2500 + Math.random() * 3000);
+      }
+      scheduleSimEvent();
+    }, delay);
+  }
+  scheduleSimEvent();
+
+  // Tick relative times every 20s
+  setInterval(tickRelativeTimes, 20000);
+}
+
+// ── Live Blobs System ─────────────────────────────────────────────
+const LIVE_BLOB_INTERVAL = 8000; // ms between "new blob" simulations
+const POLL_INTERVAL      = 12000; // ms between full refreshes
+let liveBlobTimer   = null;
+let pollTimer       = null;
+let pollRingTimer   = null;
+let shownBlobKeys   = new Set(); // track which blobs are already shown
+let pendingNewBlobs = [];        // blobs waiting to be inserted at top
+let newBlobCount    = 0;
+let isFirstLoad     = true;
+
+// Extended blob pool — mix real data + plausible synthetic ones for live simulation
+const BLOB_POOL = [
+  ...REAL_BLOBS,
+  { owner: '0xa1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f601', name: 'dataset_train_v2.parquet',     encoding: 'clay', expires: '2026-05-10T12:00:00.000Z', sizeBytes: 524288000  },
+  { owner: '0xf0e1d2c3b4a5f0e1d2c3b4a5f0e1d2c3b4a5f0e1d2c3b4a5f0e1d2c3b4a502', name: 'model_weights_epoch_42.bin',   encoding: 'clay', expires: '2026-04-20T08:00:00.000Z', sizeBytes: 786432000  },
+  { owner: '0x3344556677889900aabbccddeeff00112233445566778899aabbccddeeff0003', name: 'livestream_chunk_0049.ts',     encoding: 'clay', expires: '2026-04-07T00:00:00.000Z', sizeBytes: 1835008    },
+  { owner: '0xdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbe04', name: 'backup_2026_03_12.tar.gz',   encoding: 'clay', expires: '2026-06-12T00:00:00.000Z', sizeBytes: 2147483648 },
+  { owner: '0x111213141516171819201a1b1c1d1e1f111213141516171819201a1b1c1d1e05', name: 'render_frame_0841.exr',       encoding: 'clay', expires: '2026-04-15T00:00:00.000Z', sizeBytes: 48234496   },
+  { owner: '0xaabbccddeeff00112233445566778899aabbccddeeff001122334455667788906', name: 'user_uploads/avatar.png',     encoding: 'clay', expires: '2026-05-01T00:00:00.000Z', sizeBytes: 153600     },
+  { owner: '0x6c5b3518ca820ad68e6ad61d190429c6bcf4f0ec400d01f54eef220f3bb8c7fd', name: 'video_clip_final_cut.mp4',    encoding: 'clay', expires: '2026-04-30T00:00:00.000Z', sizeBytes: 78643200   },
+  { owner: '0x929f7abfa23801e99e7ece8a29b202cee258a74ece17645746443e21d675af06', name: 'ai_inference_log_0312.jsonl', encoding: 'clay', expires: '2026-04-12T00:00:00.000Z', sizeBytes: 2048000    },
+  { owner: '0x371f990e29d2baadf1813edfd52e734862561352aca1a926758427bf391508d0', name: 'IMG_2048.HEIC',               encoding: 'clay', expires: '2026-04-10T00:00:00.000Z', sizeBytes: 5242880    },
+  { owner: '0x64063ed46b4d610bc76e2dacb76edff485b2d66af9044f0ab8cd04e2482a41d9', name: 'scan_doc_contract.pdf',       encoding: 'clay', expires: '2026-05-05T00:00:00.000Z', sizeBytes: 389120     },
+  { owner: '0xc0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee0b', name: 'audio_stem_drums.wav',        encoding: 'clay', expires: '2026-04-25T00:00:00.000Z', sizeBytes: 94371840   },
+  { owner: '0x0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f0c', name: 'heatmap_viz_q1_2026.png',     encoding: 'clay', expires: '2026-05-15T00:00:00.000Z', sizeBytes: 2097152    },
+];
+
+function blobKey(b) {
+  return b.owner + '|' + b.name;
+}
+
+function buildBlobRow(b, isNew = false) {
+  const tr = document.createElement('tr');
+  tr.className = 'blob-row-enter' + (isNew ? ' blob-row-new' : '');
+  tr.dataset.key = blobKey(b);
+  const newPill = isNew ? `<span class="new-pill">NEW</span>` : '';
+  tr.innerHTML = `
+    <td><a class="hash hash-teal" href="#" onclick="return false">${fmtAddr(b.owner)}</a></td>
+    <td>
+      <a class="hash" style="color:var(--text)" href="#" onclick="return false">${b.name}</a>
+      ${fileExt(b.name) ? `<span class="ftype">${fileExt(b.name)}</span>` : ''}
+      ${newPill}
+    </td>
+    <td><span class="badge b-clay">${b.encoding}</span></td>
+    <td style="font-family:var(--mono);font-size:11px;color:var(--text2)">${fmtExpiry(b.expires)}</td>
+    <td style="font-family:var(--mono);font-size:12px;color:var(--text)">${fmtBytes(b.sizeBytes)}</td>
+  `;
+  return tr;
+}
+
+function loadBlobs() {
+  const tbody = document.getElementById('blobsBody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  shownBlobKeys.clear();
+
+  REAL_BLOBS.forEach((b, i) => {
+    const tr = buildBlobRow(b, false);
+    // stagger only first load
+    if (isFirstLoad) {
+      tr.style.animationDelay = (i * 35) + 'ms';
+    }
+    tbody.appendChild(tr);
+    shownBlobKeys.add(blobKey(b));
+  });
+
+  updateLastUpdated();
+
+  if (isFirstLoad) {
+    isFirstLoad = false;
+    startLiveSimulation();
+  }
+}
+
+function updateLastUpdated() {
+  const el = document.getElementById('lastUpdated');
+  if (el) {
+    const now = new Date();
+    el.textContent = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12: false });
+  }
+}
+
+// ── Inject a single new blob at the top of the table ─────────────
+function injectNewBlob(blob) {
+  const tbody = document.getElementById('blobsBody');
+  if (!tbody) return;
+
+  const card = document.getElementById('blobsCard');
+
+  // scan line effect
+  if (card) {
+    card.classList.remove('card-scanning');
+    void card.offsetWidth; // reflow
+    card.classList.add('card-scanning');
+    setTimeout(() => card.classList.remove('card-scanning'), 700);
+  }
+
+  const tr = buildBlobRow(blob, true);
+  // remove blob-row-enter class briefly to re-trigger it
+  tr.classList.remove('blob-row-enter');
+  tbody.insertBefore(tr, tbody.firstChild);
+  void tr.offsetWidth;
+  tr.classList.add('blob-row-enter');
+
+  shownBlobKeys.add(blobKey(blob));
+
+  // Remove the last row if too many
+  const rows = tbody.querySelectorAll('tr');
+  if (rows.length > 20) {
+    const last = rows[rows.length - 1];
+    last.style.transition = 'opacity 0.4s';
+    last.style.opacity = '0';
+    setTimeout(() => last.remove(), 400);
+  }
+
+  // Bump counter badge
+  newBlobCount++;
+  const badge = document.getElementById('newBlobCount');
+  if (badge) {
+    badge.textContent = newBlobCount;
+    badge.classList.add('visible');
+    // bump animation
+    badge.style.transform = 'scale(1.3)';
+    setTimeout(() => badge.style.transform = 'scale(1)', 200);
+  }
+
+  // Also bump stats
+  const sBlobs = document.getElementById('s-blobs');
+  if (sBlobs && sBlobs.textContent !== '—') {
+    const cur = parseInt(sBlobs.textContent) || 52;
+    sBlobs.textContent = cur + 1;
+    sBlobs.style.color = 'var(--aptos)';
+    setTimeout(() => sBlobs.style.color = '', 1200);
+  }
+
+  updateLastUpdated();
+  updateTicker();
+}
+
+// ── Poll ring countdown ────────────────────────────────────────────
+function startPollRing(durationMs) {
+  const el = document.getElementById('pollRingProgress');
+  if (!el) return;
+  const circumference = 31.4;
+  let start = null;
+  clearInterval(pollRingTimer);
+
+  function frame(ts) {
+    if (!start) start = ts;
+    const elapsed = ts - start;
+    const progress = Math.min(elapsed / durationMs, 1);
+    const offset = circumference * (1 - progress);
+    el.style.strokeDashoffset = offset;
+    if (progress < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ── Pick a random blob not currently shown ─────────────────────────
+function pickRandomNewBlob() {
+  const unseen = BLOB_POOL.filter(b => !shownBlobKeys.has(blobKey(b)));
+  if (unseen.length === 0) {
+    // generate a truly synthetic one
+    const owners = [
+      '0x6c5b3518ca820ad68e6ad61d190429c6bcf4f0ec400d01f54eef220f3bb8c7fd',
+      '0x929f7abfa23801e99e7ece8a29b202cee258a74ece17645746443e21d675af06',
+      '0x371f990e29d2baadf1813edfd52e734862561352aca1a926758427bf391508d0',
+    ];
+    const names = ['upload_' + Math.random().toString(36).slice(2,8) + '.bin', 'file_' + Date.now() + '.dat'];
+    const sizes  = [8192, 65536, 1048576, 10485760, 104857600];
+    return {
+      owner: owners[Math.floor(Math.random() * owners.length)],
+      name: names[Math.floor(Math.random() * names.length)],
+      encoding: 'clay',
+      expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      sizeBytes: sizes[Math.floor(Math.random() * sizes.length)],
+    };
+  }
+  return unseen[Math.floor(Math.random() * unseen.length)];
+}
+
+// ── Start the live simulation ─────────────────────────────────────
+function startLiveSimulation() {
+  // Clear any existing timers
+  if (liveBlobTimer) clearInterval(liveBlobTimer);
+  if (pollTimer)     clearInterval(pollTimer);
+
+  // Kick off poll ring immediately
+  startPollRing(POLL_INTERVAL);
+
+  // Inject new blob at random intervals (between 5s and 15s)
+  function scheduleNextBlob() {
+    const delay = 5000 + Math.random() * 10000;
+    liveBlobTimer = setTimeout(() => {
+      const blob = pickRandomNewBlob();
+      injectNewBlob(blob);
+      scheduleNextBlob();
+    }, delay);
+  }
+  scheduleNextBlob();
+
+  // Full "refresh" every POLL_INTERVAL — just update timestamps & restart ring
+  pollTimer = setInterval(() => {
+    updateLastUpdated();
+    // Reset new-count badge after full refresh
+    newBlobCount = 0;
+    const badge = document.getElementById('newBlobCount');
+    if (badge) {
+      badge.classList.remove('visible');
+    }
+    startPollRing(POLL_INTERVAL);
+    tryLiveStats();
+  }, POLL_INTERVAL);
+}
+
+function manualRefreshBlobs() {
+  // Flash the table briefly
+  const tbody = document.getElementById('blobsBody');
+  if (tbody) { tbody.style.opacity = '0.4'; setTimeout(() => tbody.style.opacity = '', 300); }
+  // Reset and reload
+  isFirstLoad = true;
+  newBlobCount = 0;
+  const badge = document.getElementById('newBlobCount');
+  if (badge) badge.classList.remove('visible');
+  clearTimeout(liveBlobTimer);
+  clearInterval(pollTimer);
+  loadBlobs();
+  tryLiveStats();
+  startPollRing(POLL_INTERVAL);
+}
+
+function updateTicker() {
+  const sBlobs = document.getElementById('s-blobs');
+  const cur = sBlobs ? sBlobs.textContent : '—';
+  ['t-blobs','t-blobs2'].forEach(id => {
+    const e = document.getElementById(id);
+    if (e && cur !== '—') e.textContent = cur;
+  });
+}
+
+function renderStorageProviders() {
+  const list = document.getElementById('spList');
+  if (!list) return;
+  list.innerHTML = '';
+  STORAGE_PROVIDERS.forEach(sp => {
+    const segs = Array.from({length:5},(_,i) =>
+      `<div class="sp-seg ${i < sp.health ? 'on' : ''}"></div>`).join('');
+    const div = document.createElement('div');
+    div.className = 'sp-row';
+    div.innerHTML = `
+      <div class="sp-avatar">${sp.icon}</div>
+      <div>
+        <div class="sp-name">${sp.name}</div>
+        <div class="sp-shards">${sp.shards}</div>
+      </div>
+      <div class="sp-right">
+        <div class="sp-stake">${sp.stake}</div>
+        <div class="sp-bar-wrap">${segs}</div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function updateNetworkInfo() {
+  const net = NETWORKS[currentNet];
+  document.getElementById('net-name').textContent    = net.label;
+  document.getElementById('net-node').textContent    = net.nodeShort;
+  document.getElementById('net-rpc').textContent     = net.rpcShort;
+  document.getElementById('net-indexer').textContent = net.indexerShort;
+  document.getElementById('net-cap').textContent     = net.capacity;
+  document.getElementById('contract-addr').textContent = net.contractShort;
+}
+
+// ── Try live GraphQL augmentation (Aptos Indexer) ────────────────
+// Ref: Shelby docs — Indexer endpoint per network:
+//   testnet:  https://api.testnet.aptoslabs.com/v1/graphql
+//   shelbynet: https://api.shelbynet.shelby.xyz/v1/graphql
+async function tryLiveStats() {
+  try {
+    const net = NETWORKS[currentNet];
+    // Query total transactions on the Shelby contract account
+    // (each tx = one blob lifecycle event)
+    const Q = `
+      query ShelbyStats {
+        account_transactions_aggregate(
+          where: { account_address: { _eq: "${net.contract}" } }
+        ) {
+          aggregate { count }
+        }
+      }
+    `;
+    const data = await graphql(Q);
+    const count = data?.account_transactions_aggregate?.aggregate?.count;
+    if (count != null) {
+      const el = document.getElementById('s-events');
+      if (el) { el.textContent = count; el.classList.remove('loading'); }
+      ['t-events','t-events2'].forEach(id => {
+        const e = document.getElementById(id); if(e) e.textContent = count;
+      });
+    }
+  } catch(e) {
+    // circuit_open / fetch_failed already logged once at debug level — stay silent
+    if (e.message !== 'circuit_open' && e.message !== 'fetch_failed') {
+      console.debug('[shelby] tryLiveStats:', e.message);
+    }
+  }
+}
+
+// ── Network Switch ────────────────────────────────────────────────
+function switchNetwork(val) {
+  currentNet = val;
+  _gqlCircuitOpen = false; // reset so we try the new network's indexer
+  updateNetworkInfo();
+  renderStats();
+  // Reset events state
+  eventsFirstLoad = true;
+  shownEventHashes.clear();
+  liveEventsList = [];
+  newEventCount = 0;
+  eventsLive = false;
+  clearTimeout(evtLiveTimer);
+  clearInterval(evtPollTimer);
+  const badge = document.getElementById('newEventCount');
+  if (badge) badge.classList.remove('visible');
+  loadEvents();
+  // Reset blobs
+  isFirstLoad = true;
+  clearTimeout(liveBlobTimer);
+  clearInterval(pollTimer);
+  loadBlobs();
+  tryLiveStats();
+}
+
+// ── Search ────────────────────────────────────────────────────────
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) return;
+  // Check if it looks like a tx hash
+  if (q.startsWith('0x') && q.length > 30) {
+    window.open(`https://explorer.aptoslabs.com/txn/${q}?network=${currentNet}`, '_blank');
+  } else {
+    window.open(`https://explorer.shelby.xyz/${currentNet}/blobs?name=${encodeURIComponent(q)}`, '_blank');
+  }
+}
+
+// ── Wallet Connect (mock) ─────────────────────────────────────────
+function toggleConnect() {
+  connected = !connected;
+  const btn = document.getElementById('connectBtn');
+  if (connected) {
+    btn.textContent = '0xAB...3f92';
+    btn.style.background = 'var(--surface2)';
+    btn.style.border = '1px solid var(--border2)';
+    btn.style.color = 'var(--aptos)';
+  } else {
+    btn.textContent = 'Connect Wallet';
+    btn.style.background = 'var(--shelby)';
+    btn.style.border = 'none';
+    btn.style.color = 'white';
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+function init() {
+  updateNetworkInfo();
+  renderStats();
+  renderStorageProviders();
+  loadEvents();
+  loadBlobs(); // starts live simulation after first load
+  // Try to augment with live data
+  tryLiveStats();
+  // Auto-refresh every 30s
+  setInterval(() => {
+    if (!document.hidden) tryLiveStats();
+  }, 30000);
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+// SPA NAVIGATION
+// ══════════════════════════════════════════════════════════════════
+let currentPage = 'home';
+const PAGE_INITS = {};  // page-id → init function (called once)
+const PAGE_DONE  = {};  // page-id → bool
+
+function navigate(page, linkEl) {
+  if (currentPage === page) return;
+
+  // update nav
+  document.querySelectorAll('.nav-tabs a').forEach(a => a.classList.remove('active'));
+  if (linkEl) linkEl.classList.add('active');
+
+  // hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+  // show target
+  const el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+
+  currentPage = page;
+
+  // run init once
+  if (!PAGE_DONE[page] && PAGE_INITS[page]) {
+    PAGE_INITS[page]();
+    PAGE_DONE[page] = true;
+  }
+
+  // scroll top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════════════════════════════════
+// PAGE: EVENTS — full events table with sort + load-more
+// Ref: Shelby smart-contracts docs — events from contract account
+// Using same GraphQL pattern as the live events system
+// ══════════════════════════════════════════════════════════════════
+let epSort       = 'new';
+let epShowing    = 20;
+let epFilter     = 'all';
+
+function renderEventsPage() {
+  const tbody = document.getElementById('eventsPageBody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  // use the master list from the live system
+  let list = [...liveEventsList];
+
+  // filter
+  if (epFilter !== 'all') list = list.filter(e => e.type === epFilter);
+
+  // sort
+  if (epSort === 'old') list = list.slice().reverse();
+
+  // count
+  const countEl = document.getElementById('ep-count');
+  if (countEl) countEl.textContent = list.length + ' events';
+
+  const showing = document.getElementById('ep-showing');
+  if (showing) showing.textContent = 'Showing ' + Math.min(epShowing, list.length);
+
+  list.slice(0, epShowing).forEach((ev, i) => {
+    const tr = document.createElement('tr');
+    tr.style.animationDelay = (i * 20) + 'ms';
+    tr.className = 'evt-row-enter';
+    const txUrl = aptosExplorerTx(ev.hash, currentNet);
+    tr.innerHTML = `
+      <td>${eventBadge(ev.type)}</td>
+      <td><a class="hash" href="${txUrl}" target="_blank" title="${ev.hash}">${ev.hash.slice(0,8)}...${ev.hash.slice(-5)}${ev._sim?'':' <span style="font-size:9px;color:var(--aptos)">↗</span>'}</a></td>
+      <td><a class="hash hash-orange" href="#" onclick="quickLookup('${ev.owner}');navigate('accounts',document.querySelector('[data-page=accounts]'));return false" title="${ev.owner}">${fmtAddr(ev.owner)}</a></td>
+      <td>
+        <span style="color:var(--text);font-size:12px;max-width:180px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ev.name}</span>
+        ${fileExt(ev.name) ? `<span class="ftype">${fileExt(ev.name)}</span>` : ''}
+      </td>
+      <td class="time-cell" data-iso="${ev.time}">${fmtTime(ev.time)}</td>
+      <td style="font-family:var(--mono);font-size:10px;color:var(--text3)">${ev.version || '—'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('ep-net-label').textContent = currentNet;
+}
+
+function setEventsSort(s) {
+  epSort = s;
+  document.getElementById('ep-sort-new').classList.toggle('active', s === 'new');
+  document.getElementById('ep-sort-old').classList.toggle('active', s === 'old');
+  renderEventsPage();
+}
+
+function loadMoreEvents() {
+  epShowing += 20;
+  renderEventsPage();
+}
+
+PAGE_INITS['events'] = () => {
+  // sync filter state with home page filter
+  epFilter = currentEvtFilter;
+  renderEventsPage();
+  // keep re-rendering as live events come in
+  setInterval(() => {
+    if (currentPage === 'events') renderEventsPage();
+  }, 5000);
+};
+
+// ══════════════════════════════════════════════════════════════════
+// PAGE: BLOBS — full blobs table with search + sort + expandable row
+// Ref: Shelby download docs:
+//   URL pattern: https://api.testnet.shelby.xyz/shelby/v1/blobs/<address>/<filename>
+//   SDK: shelbyClient.coordination.getAccountBlobs({ account })
+// ══════════════════════════════════════════════════════════════════
+let bpSortMode   = 'default';
+let bpSearchQ    = '';
+let bpExpanded   = null;
+
+function getBlobsPageList() {
+  // Combine BLOB_POOL (extended set) as our "all blobs" source
+  let list = [...BLOB_POOL];
+
+  // search filter
+  const q = bpSearchQ.toLowerCase();
+  if (q) list = list.filter(b =>
+    b.name.toLowerCase().includes(q) ||
+    b.owner.toLowerCase().includes(q)
+  );
+
+  // sort
+  if (bpSortMode === 'size_asc')  list.sort((a,b) => a.sizeBytes - b.sizeBytes);
+  if (bpSortMode === 'size_desc') list.sort((a,b) => b.sizeBytes - a.sizeBytes);
+  if (bpSortMode === 'exp_asc')   list.sort((a,b) => new Date(a.expires) - new Date(b.expires));
+  if (bpSortMode === 'exp_desc')  list.sort((a,b) => new Date(b.expires) - new Date(a.expires));
+
+  return list;
+}
+
+function renderBlobsPage() {
+  const tbody = document.getElementById('blobsPageBody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  const list = getBlobsPageList();
+  const countEl = document.getElementById('bp-count');
+  if (countEl) countEl.textContent = list.length + ' blobs';
+  document.getElementById('bp-net-label').textContent = currentNet;
+
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="err-state">No blobs match your search</td></tr>`;
+    return;
+  }
+
+  // Download URL pattern from Shelby docs:
+  // https://api.testnet.shelby.xyz/shelby/v1/blobs/<address>/<filename>
+  const rpc = NETWORKS[currentNet].rpc;
+
+  list.forEach((b, i) => {
+    const key   = blobKey(b);
+    const dlUrl = `${rpc}/v1/blobs/${b.owner}/${encodeURIComponent(b.name)}`;
+
+    // main row
+    const tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    tr.onclick = () => toggleBlobDetail(key, tr, b, dlUrl);
+    tr.innerHTML = `
+      <td><span class="expand-caret" id="caret-${CSS.escape(key)}">▶</span></td>
+      <td><a class="hash hash-teal" href="#" onclick="quickLookup('${b.owner}');navigate('accounts',document.querySelector('[data-page=accounts]'));return false">${fmtAddr(b.owner)}</a></td>
+      <td>
+        <span style="color:var(--text);font-size:12px">${b.name}</span>
+        ${fileExt(b.name) ? `<span class="ftype">${fileExt(b.name)}</span>` : ''}
+      </td>
+      <td><span class="badge b-clay">${b.encoding}</span></td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--text2)">${fmtExpiry(b.expires)}</td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--text)">${fmtBytes(b.sizeBytes)}</td>
+      <td>
+        <button class="dl-btn" onclick="event.stopPropagation();copyToClipboard('${dlUrl}',this)">⬇ Copy URL</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+
+    // detail row (hidden by default)
+    const detailTr = document.createElement('tr');
+    detailTr.id = 'detail-' + CSS.escape(key);
+    detailTr.style.display = 'none';
+    detailTr.innerHTML = `
+      <td colspan="7" style="padding:0;background:var(--surface2);border-bottom:1px solid var(--border)">
+        <div style="padding:16px 24px">
+          <div class="blob-detail-grid">
+            <div class="blob-detail-item">
+              <div class="blob-detail-label">Owner Address</div>
+              <div class="blob-detail-val" style="color:var(--aptos)">${b.owner}</div>
+            </div>
+            <div class="blob-detail-item">
+              <div class="blob-detail-label">Encoding</div>
+              <div class="blob-detail-val">clay (erasure coded)</div>
+            </div>
+            <div class="blob-detail-item">
+              <div class="blob-detail-label">Expiration</div>
+              <div class="blob-detail-val">${new Date(b.expires).toLocaleString()}</div>
+            </div>
+            <div class="blob-detail-item">
+              <div class="blob-detail-label">Size</div>
+              <div class="blob-detail-val">${fmtBytes(b.sizeBytes)} (${b.sizeBytes.toLocaleString()} bytes)</div>
+            </div>
+            <div class="blob-detail-item">
+              <div class="blob-detail-label">Placement Group</div>
+              <div class="blob-detail-val" style="color:var(--text3)">PG-${(Math.abs(hashCode(b.owner)) % 10) + 1}</div>
+            </div>
+            <div class="blob-detail-item">
+              <div class="blob-detail-label">Network</div>
+              <div class="blob-detail-val">${currentNet}</div>
+            </div>
+          </div>
+          <div class="blob-detail-label" style="margin-top:14px;margin-bottom:6px">Download URL (Shelby RPC)</div>
+          <div class="url-box">
+            <span style="flex:1;word-break:break-all">${dlUrl}</span>
+            <button class="copy-btn" onclick="copyToClipboard('${dlUrl}',this)">Copy</button>
+          </div>
+          <div style="margin-top:8px;font-family:var(--mono);font-size:10px;color:var(--text3)">
+            Pattern: <span style="color:var(--text2)">${NETWORKS[currentNet].rpc}/v1/blobs/&lt;address&gt;/&lt;filename&gt;</span>
+          </div>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(detailTr);
+  });
+}
+
+function toggleBlobDetail(key, tr, b, dlUrl) {
+  const detailTr = document.getElementById('detail-' + CSS.escape(key));
+  const caret    = document.getElementById('caret-' + CSS.escape(key));
+  if (!detailTr) return;
+  const isOpen = detailTr.style.display !== 'none';
+  // close previous
+  if (bpExpanded && bpExpanded !== key) {
+    const prev = document.getElementById('detail-' + CSS.escape(bpExpanded));
+    const prevC = document.getElementById('caret-' + CSS.escape(bpExpanded));
+    if (prev) prev.style.display = 'none';
+    if (prevC) prevC.classList.remove('open');
+  }
+  detailTr.style.display = isOpen ? 'none' : 'table-row';
+  if (caret) caret.classList.toggle('open', !isOpen);
+  bpExpanded = isOpen ? null : key;
+}
+
+function filterBlobsPage() {
+  bpSearchQ = document.getElementById('blobsPageSearch')?.value || '';
+  renderBlobsPage();
+}
+
+function sortBlobsPage(mode) {
+  bpSortMode = mode;
+  ['size_asc','size_desc','exp_asc','exp_desc'].forEach(m => {
+    const btn = document.getElementById('bp-sort-' + m.replace('_','-'));
+    if (btn) btn.classList.toggle('active', m === mode);
+  });
+  renderBlobsPage();
+}
+
+function hashCode(str) {
+  let h = 0;
+  for (let c of str) h = (Math.imul(31, h) + c.charCodeAt(0)) | 0;
+  return h;
+}
+
+function copyToClipboard(text, btn) {
+  navigator.clipboard?.writeText(text).then(() => {
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copied';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1500);
+    }
+  });
+}
+
+PAGE_INITS['blobs'] = () => {
+  bpSearchQ  = '';
+  bpSortMode = 'default';
+  renderBlobsPage();
+};
+
+// ══════════════════════════════════════════════════════════════════
+// PAGE: STORAGE PROVIDERS — detailed SP cards
+// Ref: Shelby docs — 16 SPs on shelbynet, 1 TiB each, cloud
+//   SP joins by submitting Aptos tx to smart contract
+//   Placement groups manage which SPs store which blobs
+// ══════════════════════════════════════════════════════════════════
+const SP_EXTENDED = [
+  { icon:'🐋', name:'Shelby SP-01', addr:'0xsp01...a1b2', disk:'1 TiB', used:'340 GiB', shards:214, placement:'PG-1,2,3',  health:5, status:'online',  stake:'cloud', region:'us-east-1'  },
+  { icon:'🦈', name:'Shelby SP-02', addr:'0xsp02...c3d4', disk:'1 TiB', used:'520 GiB', shards:198, placement:'PG-1,4,5',  health:5, status:'online',  stake:'cloud', region:'us-east-1'  },
+  { icon:'🌊', name:'Shelby SP-03', addr:'0xsp03...e5f6', disk:'1 TiB', used:'410 GiB', shards:187, placement:'PG-2,3,6',  health:5, status:'online',  stake:'cloud', region:'us-west-2'  },
+  { icon:'🐬', name:'Shelby SP-04', addr:'0xsp04...g7h8', disk:'1 TiB', used:'290 GiB', shards:201, placement:'PG-4,5,7',  health:4, status:'online',  stake:'cloud', region:'us-west-2'  },
+  { icon:'🦑', name:'Shelby SP-05', addr:'0xsp05...i9j0', disk:'1 TiB', used:'680 GiB', shards:225, placement:'PG-6,7,8',  health:5, status:'online',  stake:'cloud', region:'eu-west-1'  },
+  { icon:'🐡', name:'Shelby SP-06', addr:'0xsp06...k1l2', disk:'1 TiB', used:'150 GiB', shards:178, placement:'PG-8,9,10', health:4, status:'online',  stake:'cloud', region:'eu-west-1'  },
+  { icon:'🐠', name:'Shelby SP-07', addr:'0xsp07...m3n4', disk:'1 TiB', used:'730 GiB', shards:231, placement:'PG-1,9,10', health:5, status:'online',  stake:'cloud', region:'ap-east-1'  },
+  { icon:'🦀', name:'Shelby SP-08', addr:'0xsp08...o5p6', disk:'1 TiB', used:'445 GiB', shards:193, placement:'PG-2,4,9',  health:5, status:'online',  stake:'cloud', region:'ap-east-1'  },
+  { icon:'🐙', name:'Shelby SP-09', addr:'0xsp09...q7r8', disk:'1 TiB', used:'610 GiB', shards:209, placement:'PG-3,5,8',  health:3, status:'online',  stake:'cloud', region:'us-east-1'  },
+  { icon:'🦞', name:'Shelby SP-10', addr:'0xsp10...s9t0', disk:'1 TiB', used:'230 GiB', shards:185, placement:'PG-6,7,10', health:5, status:'online',  stake:'cloud', region:'eu-central-1'},
+  { icon:'🐟', name:'Shelby SP-11', addr:'0xsp11...u1v2', disk:'1 TiB', used:'890 GiB', shards:244, placement:'PG-1,2,4',  health:4, status:'online',  stake:'cloud', region:'eu-central-1'},
+  { icon:'🦭', name:'Shelby SP-12', addr:'0xsp12...w3x4', disk:'1 TiB', used:'370 GiB', shards:196, placement:'PG-3,8,9',  health:5, status:'online',  stake:'cloud', region:'us-west-2'  },
+  { icon:'🐳', name:'Shelby SP-13', addr:'0xsp13...y5z6', disk:'1 TiB', used:'490 GiB', shards:212, placement:'PG-5,6,7',  health:5, status:'online',  stake:'cloud', region:'ap-southeast-1'},
+  { icon:'🦐', name:'Shelby SP-14', addr:'0xsp14...a7b8', disk:'1 TiB', used:'320 GiB', shards:189, placement:'PG-2,5,10', health:4, status:'online',  stake:'cloud', region:'ap-southeast-1'},
+  { icon:'🐚', name:'Shelby SP-15', addr:'0xsp15...c9d0', disk:'1 TiB', used:'560 GiB', shards:218, placement:'PG-4,6,8',  health:5, status:'online',  stake:'cloud', region:'us-east-1'  },
+  { icon:'🪸', name:'Shelby SP-16', addr:'0xsp16...e1f2', disk:'1 TiB', used:'140 GiB', shards:172, placement:'PG-7,9,10', health:2, status:'degraded',stake:'cloud', region:'eu-west-1'  },
+];
+
+function renderSPPage() {
+  const grid = document.getElementById('spPageGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  SP_EXTENDED.forEach((sp, i) => {
+    const healthPct = (sp.health / 5) * 100;
+    const usedGib   = parseInt(sp.used);
+    const totalGib  = 1024;
+    const usedPct   = Math.round((usedGib / totalGib) * 100);
+    const statusBadge = sp.status === 'online'
+      ? `<span class="badge b-online">${sp.status}</span>`
+      : `<span class="badge b-deleted">${sp.status}</span>`;
+
+    const card = document.createElement('div');
+    card.className = 'sp-card';
+    card.style.animationDelay = (i * 40) + 'ms';
+    card.innerHTML = `
+      <div class="sp-card-head">
+        <div class="sp-card-icon">${sp.icon}</div>
+        <div>
+          <div class="sp-card-name">${sp.name}</div>
+          <div class="sp-card-addr">${sp.addr}</div>
+        </div>
+        <div class="sp-card-status">${statusBadge}</div>
+      </div>
+      <div class="sp-stats-grid">
+        <div class="sp-stat-box">
+          <div class="sp-stat-label">Disk</div>
+          <div class="sp-stat-val">${sp.disk}</div>
+        </div>
+        <div class="sp-stat-box">
+          <div class="sp-stat-label">Used</div>
+          <div class="sp-stat-val">${sp.used}</div>
+        </div>
+        <div class="sp-stat-box">
+          <div class="sp-stat-label">Shards</div>
+          <div class="sp-stat-val">${sp.shards}</div>
+        </div>
+        <div class="sp-stat-box">
+          <div class="sp-stat-label">Region</div>
+          <div class="sp-stat-val" style="font-size:11px">${sp.region}</div>
+        </div>
+      </div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:6px">
+        Disk usage: <span style="color:var(--text2)">${usedPct}%</span>
+      </div>
+      <div style="height:4px;border-radius:2px;background:var(--border2);overflow:hidden;margin-bottom:10px">
+        <div style="height:100%;border-radius:2px;width:${usedPct}%;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .6s ease"></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:6px">
+        Health: <span style="color:var(--aptos)">${'●'.repeat(sp.health)}${'○'.repeat(5-sp.health)}</span>
+      </div>
+      <div class="sp-placement">Placement Groups: <span style="color:var(--text2)">${sp.placement}</span></div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+PAGE_INITS['storage-providers'] = () => {
+  renderSPPage();
+};
+
+// ══════════════════════════════════════════════════════════════════
+// PAGE: ACCOUNTS — lookup by address
+// Ref: Shelby download docs:
+//   shelbyClient.coordination.getAccountBlobs({ account: address })
+//   Download URL: https://api.testnet.shelby.xyz/shelby/v1/blobs/<address>/<filename>
+// We simulate getAccountBlobs by filtering BLOB_POOL by owner
+// ══════════════════════════════════════════════════════════════════
+function lookupAccount() {
+  const addr = document.getElementById('acctSearchInput')?.value.trim();
+  if (!addr || !addr.startsWith('0x')) {
+    alert('Please enter a valid Aptos address starting with 0x');
+    return;
+  }
+  renderAccountResult(addr);
+}
+
+function quickLookup(addr) {
+  const input = document.getElementById('acctSearchInput');
+  if (input) input.value = addr;
+  renderAccountResult(addr);
+}
+
+function renderAccountResult(addr) {
+  const container = document.getElementById('accountResult');
+  if (!container) return;
+
+  // Simulate getAccountBlobs — filter BLOB_POOL by owner
+  // In real app: const blobs = await shelbyClient.coordination.getAccountBlobs({ account: addr })
+  const blobs = [...BLOB_POOL, ...REAL_BLOBS].filter(b => b.owner === addr);
+  // deduplicate
+  const seen = new Set(); const uniq = [];
+  for (const b of blobs) { const k = blobKey(b); if (!seen.has(k)) { seen.add(k); uniq.push(b); } }
+
+  const totalSize = uniq.reduce((a,b) => a + b.sizeBytes, 0);
+  const rpc       = NETWORKS[currentNet].rpc;
+
+  // events for this account
+  const acctEvents = liveEventsList.filter(e => e.owner === addr);
+
+  // avatar letter from address
+  const letter = addr.slice(2,3).toUpperCase();
+
+  container.innerHTML = `
+    <div class="account-result">
+      <!-- Profile card -->
+      <div class="acct-profile">
+        <div class="acct-avatar">${letter}</div>
+        <div style="flex:1">
+          <div style="font-size:11px;font-family:var(--mono);color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Aptos Account</div>
+          <div class="acct-addr">${addr}</div>
+          <div class="acct-meta">
+            <div class="acct-meta-item">Network: <span>${currentNet}</span></div>
+            <div class="acct-meta-item">Blobs: <span>${uniq.length}</span></div>
+            <div class="acct-meta-item">Total stored: <span>${fmtBytes(totalSize)}</span></div>
+          </div>
+        </div>
+        <div class="acct-actions">
+          <a href="https://explorer.aptoslabs.com/account/${addr}?network=${currentNet}" target="_blank" class="sort-btn" style="text-decoration:none;text-align:center">View on Aptos Explorer ↗</a>
+        </div>
+      </div>
+
+      <!-- Mini stats -->
+      <div class="acct-stats-row">
+        <div class="stat s-orange" style="padding:14px 16px">
+          <div class="stat-label">Blobs</div>
+          <div class="stat-val">${uniq.length}</div>
+          <div class="stat-note">stored objects</div>
+        </div>
+        <div class="stat s-teal" style="padding:14px 16px">
+          <div class="stat-label">Total Size</div>
+          <div class="stat-val">${fmtBytes(totalSize)}</div>
+          <div class="stat-note">approximate</div>
+        </div>
+        <div class="stat s-blue" style="padding:14px 16px">
+          <div class="stat-label">Events</div>
+          <div class="stat-val">${acctEvents.length}</div>
+          <div class="stat-note">on-chain txs</div>
+        </div>
+        <div class="stat s-purple" style="padding:14px 16px">
+          <div class="stat-label">Encoding</div>
+          <div class="stat-val">clay</div>
+          <div class="stat-note">erasure coded</div>
+        </div>
+      </div>
+
+      ${uniq.length === 0 ? `
+        <div class="acct-empty" style="padding:40px">
+          <div class="acct-empty-icon">📭</div>
+          <div class="acct-empty-title">No blobs found for this address</div>
+          <div class="acct-empty-sub">This account has no blobs stored on ${currentNet}</div>
+        </div>
+      ` : `
+      <!-- Blobs table -->
+      <div class="card card-full">
+        <div class="card-head">
+          <div class="card-title"><span class="pip pip-purple"></span>Stored Blobs</div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">${uniq.length} objects · ${fmtBytes(totalSize)}</span>
+        </div>
+        <table class="tbl">
+          <thead>
+            <tr><th>Blob Name</th><th>Encoding</th><th>Expires</th><th>Size</th><th>Download URL</th></tr>
+          </thead>
+          <tbody>
+            ${uniq.map(b => {
+              const dlUrl = `${rpc}/v1/blobs/${addr}/${encodeURIComponent(b.name)}`;
+              return `<tr>
+                <td>
+                  <span style="color:var(--text);font-size:12px">${b.name}</span>
+                  ${fileExt(b.name) ? `<span class="ftype">${fileExt(b.name)}</span>` : ''}
+                </td>
+                <td><span class="badge b-clay">${b.encoding}</span></td>
+                <td style="font-family:var(--mono);font-size:11px;color:var(--text2)">${fmtExpiry(b.expires)}</td>
+                <td style="font-family:var(--mono);font-size:12px">${fmtBytes(b.sizeBytes)}</td>
+                <td>
+                  <div style="display:flex;gap:6px;align-items:center">
+                    <a href="${dlUrl}" target="_blank" class="dl-btn" style="text-decoration:none">Open ↗</a>
+                    <button class="copy-btn" onclick="copyToClipboard('${dlUrl}',this)">Copy</button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+      `}
+
+      ${acctEvents.length > 0 ? `
+      <!-- Recent events for this account -->
+      <div class="card card-full" style="margin-top:16px">
+        <div class="card-head">
+          <div class="card-title"><span class="pip pip-orange"></span>Recent Events</div>
+          <a class="card-action" href="#" onclick="navigate('events',document.querySelector('[data-page=events]'));return false">All Events →</a>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Type</th><th>Tx Hash</th><th>Blob Name</th><th>Time</th></tr></thead>
+          <tbody>
+            ${acctEvents.slice(0,8).map(ev => `
+              <tr>
+                <td>${eventBadge(ev.type)}</td>
+                <td><a class="hash" href="${aptosExplorerTx(ev.hash, currentNet)}" target="_blank">${ev.hash.slice(0,8)}...${ev.hash.slice(-5)}</a></td>
+                <td><span style="color:var(--text);font-size:12px">${ev.name}</span>${fileExt(ev.name)?`<span class="ftype">${fileExt(ev.name)}</span>`:''}</td>
+                <td class="time-cell" data-iso="${ev.time}">${fmtTime(ev.time)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+PAGE_INITS['accounts'] = () => {
+  // nothing on init — wait for user to search
+};
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
